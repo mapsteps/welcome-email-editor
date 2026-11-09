@@ -162,12 +162,9 @@ class Smtp_Output {
 	 */
 	private function set_sender_for_logging( $from_email ) {
 
-		require_once WEED_PLUGIN_DIR . '/modules/logs/class-logs-module.php';
-
-		$log_global_var = ( new Logs_Module() )->log_global_var;
-
-		if ( isset( $GLOBALS[ $log_global_var ] ) ) {
-			$GLOBALS[ $log_global_var ]['sender'] = $from_email;
+		// Only set when the logs module captured this email.
+		if ( class_exists( Logs_Module::class ) && isset( $GLOBALS[ Logs_Module::LOG_GLOBAL_VAR ] ) ) {
+			$GLOBALS[ Logs_Module::LOG_GLOBAL_VAR ]['sender'] = $from_email;
 		}
 
 	}

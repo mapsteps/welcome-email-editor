@@ -83,7 +83,7 @@ $weed_products = array(
 
 	</div>
 
-	<form method="post" action="options.php" class="weed-settings-form">
+	<form method="post" action="options.php" class="weed-settings-form" novalidate>
 
 		<?php settings_fields( 'weed-settings-group' ); ?>
 

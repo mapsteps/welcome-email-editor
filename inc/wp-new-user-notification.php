@@ -306,7 +306,7 @@ function weed_get_attachment_path( $attachment_url ) {
 		$root = realpath( $base_dir );
 
 		// Only attach existing files inside the site's folder.
-		if ( $file && $root && 0 === strpos( $file, $root ) && is_file( $file ) ) {
+		if ( $file && $root && 0 === strpos( $file, $root . DIRECTORY_SEPARATOR ) && is_file( $file ) ) {
 			return $file;
 		}
 	}

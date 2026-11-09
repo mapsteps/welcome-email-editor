@@ -21,7 +21,14 @@ class Logs_Module {
 	 *
 	 * @var string
 	 */
-	public $log_global_var = 'weed_current_email_log';
+	const LOG_GLOBAL_VAR = 'weed_current_email_log';
+
+	/**
+	 * Same as LOG_GLOBAL_VAR, kept for code that reads the property.
+	 *
+	 * @var string
+	 */
+	public $log_global_var = self::LOG_GLOBAL_VAR;
 
 	/**
 	 * The module url.

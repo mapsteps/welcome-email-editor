@@ -22,6 +22,7 @@ class Logs_Output {
 		add_filter( 'manage_weed_email_logs_posts_columns', array( $this, 'set_custom_email_logs_columns' ) );
 		add_action( 'manage_weed_email_logs_posts_custom_column', array( $this, 'custom_email_logs_column' ), 10, 2 );
 		add_filter( 'post_row_actions', array( $this, 'row_actions' ), 10, 2 );
+		add_filter( 'bulk_actions-edit-weed_email_logs', array( $this, 'bulk_actions' ) );
 		add_action( 'restrict_manage_posts', array( $this, 'filter_email_logs_by_status' ) );
 		add_action( 'pre_get_posts', array( $this, 'modify_email_logs_query' ) );
 		add_action( 'add_meta_boxes_weed_email_logs', array( $this, 'add_email_logs_metabox' ) );
@@ -114,6 +115,21 @@ class Logs_Output {
 	}
 
 	/**
+	 * Bulk actions: no bulk edit, logs are read-only.
+	 *
+	 * @param array $actions The bulk actions.
+	 *
+	 * @return array
+	 */
+	public function bulk_actions( $actions ) {
+
+		unset( $actions['edit'] );
+
+		return $actions;
+
+	}
+
+	/**
 	 * The status filter above the list.
 	 *
 	 * @param string $post_type The post type.
@@ -192,7 +208,7 @@ class Logs_Output {
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Message', 'welcome-email-editor' ); ?></th>
 				<td>
-					<?php if ( wp_strip_all_tags( $post->post_content ) !== $post->post_content ) : ?>
+					<?php if ( preg_match( '/<[a-z][^>]*>/i', $post->post_content ) ) : ?>
 						<?php // HTML emails are shown in a sandboxed frame: no scripts, no access to the admin. ?>
 						<iframe class="weed-email-log-message" sandbox="" srcdoc="<?php echo esc_attr( $post->post_content ); ?>" title="<?php esc_attr_e( 'Message', 'welcome-email-editor' ); ?>"></iframe>
 					<?php else : ?>
