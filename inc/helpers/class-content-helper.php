@@ -215,6 +215,7 @@ class Content_Helper {
 			'from_name'                                    => '',
 			'force_from_name'                              => false,
 			'content_type'                                 => 'text',
+			'mailer_type'                                  => 'smtp',
 
 			// Test SMTP settings.
 			'test_smtp_recipient_email'                    => get_bloginfo( 'admin_email' ),
@@ -225,6 +226,10 @@ class Content_Helper {
 			'smtp_encryption'                              => '',
 			'smtp_username'                                => '',
 			'smtp_password'                                => '',
+
+			// Mailjet API settings.
+			'mailjet_api_key'                              => '',
+			'mailjet_secret_key'                           => '',
 
 			// Welcome email settings - for user.
 			/* translators: %s will be replaced with the site name. */

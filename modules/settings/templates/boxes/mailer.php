@@ -24,12 +24,11 @@ $weed_encryptions = array(
 	<table class="form-table" role="presentation">
 		<tr>
 			<th scope="row">
-				<?php esc_html_e( 'Send emails with', 'welcome-email-editor' ); ?>
+				<span id="weed-mailer-label"><?php esc_html_e( 'Send emails with', 'welcome-email-editor' ); ?></span>
 				<p class="description"><?php esc_html_e( 'Your own SMTP server, or Mailjet\'s email API.', 'welcome-email-editor' ); ?></p>
 			</th>
 			<td>
-				<fieldset>
-					<legend class="screen-reader-text"><?php esc_html_e( 'Send emails with', 'welcome-email-editor' ); ?></legend>
+				<div role="radiogroup" aria-labelledby="weed-mailer-label">
 					<?php foreach ( $weed_mailers as $weed_mailer => $weed_mailer_label ) : ?>
 						<label class="label radio-label">
 							<?php echo esc_html( $weed_mailer_label ); ?>
@@ -37,7 +36,7 @@ $weed_encryptions = array(
 							<div class="indicator"></div>
 						</label>
 					<?php endforeach; ?>
-				</fieldset>
+				</div>
 			</td>
 		</tr>
 
@@ -52,10 +51,9 @@ $weed_encryptions = array(
 			</td>
 		</tr>
 		<tr data-show-when-mailer-type="smtp" <?php echo 'smtp' !== $weed_mailer_type ? 'hidden' : ''; ?>>
-			<th scope="row"><?php esc_html_e( 'SMTP Encryption', 'welcome-email-editor' ); ?></th>
+			<th scope="row"><span id="weed-encryption-label"><?php esc_html_e( 'SMTP Encryption', 'welcome-email-editor' ); ?></span></th>
 			<td>
-				<fieldset>
-					<legend class="screen-reader-text"><?php esc_html_e( 'SMTP Encryption', 'welcome-email-editor' ); ?></legend>
+				<div role="radiogroup" aria-labelledby="weed-encryption-label">
 					<?php foreach ( $weed_encryptions as $weed_encryption => $weed_encryption_label ) : ?>
 						<label class="label radio-label">
 							<?php echo esc_html( $weed_encryption_label ); ?>
@@ -63,7 +61,7 @@ $weed_encryptions = array(
 							<div class="indicator"></div>
 						</label>
 					<?php endforeach; ?>
-				</fieldset>
+				</div>
 			</td>
 		</tr>
 		<tr data-show-when-mailer-type="smtp" <?php echo 'smtp' !== $weed_mailer_type ? 'hidden' : ''; ?>>

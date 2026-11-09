@@ -23,7 +23,8 @@
 		var referer = form.querySelector('[name="_wp_http_referer"]');
 
 		if (referer) {
-			referer.value = referer.value.split("#")[0] + "#" + tab;
+			// Don't show the "Settings reset." notice again after saving.
+			referer.value = referer.value.split("#")[0].replace(/&weed-reset=1/, "") + "#" + tab;
 		}
 
 		if (resetButton) {
@@ -52,6 +53,11 @@
 		});
 
 		rememberTab(tab);
+	}
+
+	// Remove the one-time notice flags from the address, so a reload doesn't show them again.
+	if (window.history.replaceState && /[?&](weed-reset|settings-updated)=/.test(location.search)) {
+		window.history.replaceState(null, "", location.href.replace(/&(weed-reset|settings-updated)=[^&#]*/g, ""));
 	}
 
 	window.addEventListener("hashchange", function () {

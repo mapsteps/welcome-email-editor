@@ -27,7 +27,7 @@ $weed_default_from_email = ( new Email_Helper() )->get_default_wp_from_email();
 		<tr>
 			<th scope="row">
 				<label for="weed_settings--force_from_email"><?php esc_html_e( 'Force From Email', 'welcome-email-editor' ); ?></label>
-				<p class="description"><?php esc_html_e( 'Use the email address above for all emails, even if another plugin or theme sets its own. Recommended when using SMTP.', 'welcome-email-editor' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Use this address for all emails, even if a plugin sets its own. Recommended for SMTP.', 'welcome-email-editor' ); ?></p>
 			</th>
 			<td>
 				<label class="toggle-switch">
@@ -48,7 +48,7 @@ $weed_default_from_email = ( new Email_Helper() )->get_default_wp_from_email();
 		<tr>
 			<th scope="row">
 				<label for="weed_settings--force_from_name"><?php esc_html_e( 'Force From Name', 'welcome-email-editor' ); ?></label>
-				<p class="description"><?php esc_html_e( 'Use the name above for all emails, even if another plugin or theme sets its own.', 'welcome-email-editor' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Use this name for all emails, even if a plugin sets its own.', 'welcome-email-editor' ); ?></p>
 			</th>
 			<td>
 				<label class="toggle-switch">
@@ -60,7 +60,7 @@ $weed_default_from_email = ( new Email_Helper() )->get_default_wp_from_email();
 		<tr>
 			<th scope="row">
 				<label for="weed_settings--content_type"><?php esc_html_e( 'Mail Content Type', 'welcome-email-editor' ); ?></label>
-				<p class="description"><?php esc_html_e( 'Plain text works best for most sites. Choose HTML if your emails contain HTML.', 'welcome-email-editor' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Choose HTML if your emails contain HTML.', 'welcome-email-editor' ); ?></p>
 			</th>
 			<td>
 				<select name="weed_settings[content_type]" id="weed_settings--content_type">
