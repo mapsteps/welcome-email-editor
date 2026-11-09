@@ -1,0 +1,60 @@
+/* Email logs: list and detail screens. */
+
+.weed-status-badge {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+}
+
+.weed-status-badge.is-success {
+	color: #00704a;
+	background-color: #e5f5ee;
+}
+
+.weed-status-badge.is-error {
+	color: #b32d2e;
+	background-color: #fcf0f1;
+}
+
+.weed-email-log-details th {
+	width: 160px;
+}
+
+.weed-email-log-message {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 800px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background-color: #fff;
+}
+
+iframe.weed-email-log-message {
+	height: 480px;
+}
+
+.weed-email-log-message.is-text {
+	padding: 12px 16px;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.weed-delete-log.button {
+	color: #b32d2e;
+	border-color: #b32d2e;
+}
+
+.weed-delete-log.button:hover,
+.weed-delete-log.button:focus {
+	color: #fff;
+	background-color: #b32d2e;
+	border-color: #b32d2e;
+}
+
+.post-type-weed_email_logs .column-status {
+	width: 110px;
+}

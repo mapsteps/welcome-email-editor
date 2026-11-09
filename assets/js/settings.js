@@ -1,2 +1,240 @@
-(()=>{function e(e){document.querySelectorAll(".heatbox-tab-nav-item a").forEach(function(t){let n=t.parentElement;if(!n)return;let s=t.href;(s?s.split("#")[1]:"")===e?n.classList.add("active"):n.classList.remove("active")}),document.querySelectorAll("[data-show-when-tab]").forEach(function(t){let n=t.dataset.showWhenTab;(n?n.split(","):[]).map(e=>e.trim()).includes(e)?t.style.display="block":t.style.display="none"}),function(e){let t=document.querySelector('[name="_wp_http_referer"]');if(t)if(t.value.includes("#")){let n=t.value.split("#")[0];t.value=n+"#"+e}else t.value=t.value+"#"+e;let n=document.querySelector(".weed-reset-button");if(n)if(n.href.includes("#")){let t=n.href.split("#")[0];n.href=t+"#"+e}else n.href=n.href+"#"+e}(e)}async function t(e){try{await navigator.clipboard.writeText(e)}catch(t){await n(e)}}async function n(e){let t=document.createElement("textarea");t.value=e,t.style.position="fixed",t.style.top="-3px",t.style.left="-3px",t.style.width="1px",t.style.height="1px",t.style.background="transparent",t.style.opacity="0",document.body.appendChild(t),t.focus(),t.select();try{document.execCommand("copy")}catch(e){console.error("Unable to copy text to clipboard:",e)}document.body.removeChild(t)}function s(e){e.classList.add("is-hidden"),e.classList.remove("is-success"),e.classList.remove("is-error"),e.classList.remove("is-failed"),e.classList.remove("is-warning"),e.classList.remove("is-info"),e.innerHTML=""}async function a(e){let n=e.target;if(!n)return;let s=n.innerText;if(!s)return;await t(s);let a=document.querySelector(".tags-heatbox .action-status");a&&(a.classList.add("is-shown"),setTimeout(()=>{a.classList.remove("is-shown")},1500))}jQuery(document).on("click",".weed-reset-settings-button",function(e){confirm(weedSettings.warningMessages.resetSettings)||e.preventDefault()}),document.querySelectorAll(".heatbox-tab-nav-item a").forEach(function(t){t.addEventListener("click",function(n){let s=t.href;e(s?s.split("#")[1]:"")})}),window.addEventListener("load",function(t){let n=window.location.hash;e((n=n||"#smtp").replace("#",""))}),function(){let e=document.querySelector(".tags-heatbox");if(!e)return;let t=e.querySelectorAll("code");t.length&&t.forEach(e=>{e.addEventListener("click",a)})}(),function(){let e=document.querySelectorAll("[data-show-when-checked]"),t=[],n=[],s=[];e.forEach(function(e){let a=e.dataset.showWhenChecked||"";if(!a)return;let l=document.querySelector('[name="'+a+'"]');l&&(n.includes(a)||(n.push(a),t.push(l)),s.push(e),l.checked?e.style.display="block":e.style.display="none")}),t.forEach(function(e){e.addEventListener("change",function(t){e.checked?s.forEach(function(t){let n=t.dataset.showWhenChecked||"";n&&n===e.name&&(t.style.display="block")}):s.forEach(function(t){let n=t.dataset.showWhenChecked||"";n&&n===e.name&&(t.style.display="none")})})});let a=document.querySelectorAll("[data-show-when-mailer-type]"),l=document.querySelectorAll('[name="weed_settings[mailer_type]"]');function i(){let e=document.querySelector('[name="weed_settings[mailer_type]"]:checked')?.value||"smtp";a.forEach(function(t){let n=t.dataset.showWhenMailerType;n&&(n===e?t.style.display="block":t.style.display="none")})}function c(e){let t=e.target.value,n=document.querySelector('[name="weed_settings[smtp_port]"]');n&&("ssl"===t?n.value="465":"tls"===t?n.value="587":n.value="25")}i(),l.forEach(function(e){e.addEventListener("change",i)}),document.querySelectorAll('[name="weed_settings[smtp_encryption]"]').forEach(function(e){e.addEventListener("change",c)})}();let l=!1;function i(e){e.preventDefault();let t=this;if(!t)return;document.querySelectorAll(".weed-submission-notice").forEach(function(e){s(e)});let n=t.parentElement,a=n?n.querySelector(".weed-submission-notice"):null;if(l)return;l=!0,t&&t.classList.add("is-loading");let i={};switch(i.email_type=t.dataset.emailType,i.action="weed_test_emails",i.email_type){case"admin_new_user_notif_email":i.nonce=weedSettings.nonces.adminWelcomeEmail;break;case"user_welcome_email":i.nonce=weedSettings.nonces.userWelcomeEmail;break;case"reset_password_email":i.nonce=weedSettings.nonces.resetPasswordEmail;break;case"test_smtp_email":i.nonce=weedSettings.nonces.testSmtpEmail;let c=document.querySelector("#weed_settings--test_smtp_recipient_email");i.to_email=c?c.value:"";break;case"test_mailjet_api_email":i.nonce=weedSettings.nonces.testMailjetApiEmail;let o=document.querySelector("#weed_settings--test_mailjet_api_recipient_email");i.to_email=o?o.value:"";break;case"test_mailjet_api_with_attachment":i.nonce=weedSettings.nonces.testMailjetApiEmailWithAttachment;let r=document.querySelector("#weed_settings--test_mailjet_api_recipient_email");i.to_email=r?r.value:""}a&&s(a),jQuery.ajax({url:ajaxurl,type:"post",dataType:"json",data:i}).always(function(e){var n;let s,i;l=!1,t&&t.classList.remove("is-loading"),a&&(s=(n={el:a,type:e.success?"success":"error",msg:e.data}).type?n.type:"success",i=n.msg?n.msg:"",n.el.classList.add("is-"+s),n.el.innerHTML=i,n.el.classList.remove("is-hidden"))})}jQuery(document).on("click",".weed-test-email-button",i)})();
-//# sourceMappingURL=settings.js.map
+/**
+ * Swift SMTP settings page.
+ */
+(function ($) {
+	var data = window.weedSettings;
+	var form = document.querySelector(".weed-settings-form");
+
+	if (!form || !data) return;
+
+	/* Tabs
+	   ========================================================================== */
+
+	var tabs = document.querySelectorAll(".weed-settings-page .heatbox-tab-nav-item");
+	var panels = document.querySelectorAll(".weed-settings-page .heatbox-admin-panel");
+	var resetButton = document.querySelector(".weed-reset-settings-button");
+
+	/**
+	 * Keep the tab after saving or resetting the settings.
+	 *
+	 * @param {string} tab The tab name.
+	 */
+	function rememberTab(tab) {
+		var referer = form.querySelector('[name="_wp_http_referer"]');
+
+		if (referer) {
+			referer.value = referer.value.split("#")[0] + "#" + tab;
+		}
+
+		if (resetButton) {
+			resetButton.href = resetButton.href.split("#")[0] + "#" + tab;
+		}
+	}
+
+	/**
+	 * Show a tab.
+	 *
+	 * @param {string} tab The tab name.
+	 */
+	function showTab(tab) {
+		var exists = [].some.call(tabs, function (item) {
+			return item.dataset.panel === tab;
+		});
+
+		if (!exists) tab = "smtp";
+
+		[].forEach.call(tabs, function (item) {
+			item.classList.toggle("active", item.dataset.panel === tab);
+		});
+
+		[].forEach.call(panels, function (panel) {
+			panel.style.display = panel.dataset.panel === tab ? "block" : "none";
+		});
+
+		rememberTab(tab);
+	}
+
+	window.addEventListener("hashchange", function () {
+		showTab(location.hash.slice(1));
+	});
+
+	showTab(location.hash.slice(1));
+
+	/* Mailer: SMTP or Mailjet API
+	   ========================================================================== */
+
+	var mailerFields = form.querySelectorAll('[name="weed_settings[mailer_type]"]');
+	var testButton = document.querySelector(".weed-test-email-box .weed-test-email-button");
+
+	function updateMailer() {
+		var checked = form.querySelector('[name="weed_settings[mailer_type]"]:checked');
+		var mailer = checked ? checked.value : "smtp";
+
+		[].forEach.call(form.querySelectorAll("[data-show-when-mailer-type]"), function (el) {
+			el.hidden = el.dataset.showWhenMailerType !== mailer;
+		});
+
+		if (testButton) {
+			testButton.dataset.emailType = "mailjet_api" === mailer ? "test_mailjet_api_email" : "test_smtp_email";
+		}
+	}
+
+	[].forEach.call(mailerFields, function (field) {
+		field.addEventListener("change", updateMailer);
+	});
+
+	updateMailer();
+
+	// Suggest the usual port for the selected encryption.
+	var ports = { "": "25", ssl: "465", tls: "587" };
+
+	[].forEach.call(form.querySelectorAll('[name="weed_settings[smtp_encryption]"]'), function (field) {
+		field.addEventListener("change", function () {
+			var port = form.querySelector('[name="weed_settings[smtp_port]"]');
+
+			if (port && ports.hasOwnProperty(field.value)) {
+				port.value = ports[field.value];
+			}
+		});
+	});
+
+	/* Template tags: click to copy
+	   ========================================================================== */
+
+	/**
+	 * Copy text to the clipboard (with a fallback for non-secure sites).
+	 *
+	 * @param {string} text The text.
+	 */
+	function copyText(text) {
+		if (navigator.clipboard && window.isSecureContext) {
+			navigator.clipboard.writeText(text);
+			return;
+		}
+
+		var textarea = document.createElement("textarea");
+
+		textarea.value = text;
+		textarea.style.position = "fixed";
+		textarea.style.opacity = "0";
+		document.body.appendChild(textarea);
+		textarea.select();
+
+		try {
+			document.execCommand("copy");
+		} catch (e) {}
+
+		document.body.removeChild(textarea);
+	}
+
+	[].forEach.call(document.querySelectorAll(".tags-heatbox"), function (box) {
+		var status = box.querySelector(".action-status");
+		var timer;
+
+		[].forEach.call(box.querySelectorAll(".tags-wrapper code"), function (tag) {
+			function copy() {
+				copyText(tag.textContent);
+
+				if (!status) return;
+
+				clearTimeout(timer);
+				status.classList.add("is-shown");
+
+				timer = setTimeout(function () {
+					status.classList.remove("is-shown");
+				}, 1500);
+			}
+
+			tag.addEventListener("click", copy);
+
+			tag.addEventListener("keydown", function (e) {
+				if ("Enter" === e.key || " " === e.key) {
+					e.preventDefault();
+					copy();
+				}
+			});
+		});
+	});
+
+	/* Test emails
+	   ========================================================================== */
+
+	var nonces = {
+		admin_new_user_notif_email: data.nonces.adminWelcomeEmail,
+		user_welcome_email: data.nonces.userWelcomeEmail,
+		reset_password_email: data.nonces.resetPasswordEmail,
+		test_smtp_email: data.nonces.testSmtpEmail,
+		test_mailjet_api_email: data.nonces.testMailjetApiEmail,
+	};
+
+	/**
+	 * Show the result next to the test button.
+	 *
+	 * @param {HTMLElement} notice The notice element.
+	 * @param {string} message The message.
+	 * @param {boolean} success Whether it's a success message.
+	 */
+	function showNotice(notice, message, success) {
+		if (!notice) return;
+
+		notice.textContent = message;
+		notice.classList.toggle("is-success", success);
+		notice.classList.toggle("is-error", !success);
+		notice.classList.add("is-shown");
+	}
+
+	[].forEach.call(document.querySelectorAll(".weed-test-email-button"), function (button) {
+		var notice = button.parentNode.querySelector(".weed-test-email-notice");
+
+		button.addEventListener("click", function () {
+			var emailType = button.dataset.emailType;
+			var request = {
+				action: "weed_test_emails",
+				email_type: emailType,
+				nonce: nonces[emailType],
+			};
+			var recipient = document.getElementById("weed_settings--test_smtp_recipient_email");
+
+			if (button.classList.contains("is-loading")) return;
+
+			if (("test_smtp_email" === emailType || "test_mailjet_api_email" === emailType) && recipient) {
+				request.to_email = recipient.value;
+			}
+
+			button.classList.add("is-loading");
+
+			if (notice) notice.classList.remove("is-shown");
+
+			$.ajax({
+				url: window.ajaxurl,
+				type: "POST",
+				dataType: "json",
+				data: request,
+			})
+				.done(function (r) {
+					var success = !!(r && r.success);
+
+					showNotice(notice, r && r.data ? String(r.data) : data.i18n.error, success);
+				})
+				.fail(function (jqXHR) {
+					var r = jqXHR.responseJSON;
+
+					showNotice(notice, r && r.data ? String(r.data) : data.i18n.error, false);
+				})
+				.always(function () {
+					button.classList.remove("is-loading");
+				});
+		});
+	});
+
+	/* Reset
+	   ========================================================================== */
+
+	if (resetButton) {
+		resetButton.addEventListener("click", function (e) {
+			if (!window.confirm(data.i18n.resetSettings)) {
+				e.preventDefault();
+			}
+		});
+	}
+})(jQuery);

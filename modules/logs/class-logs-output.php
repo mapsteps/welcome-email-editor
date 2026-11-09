@@ -1,190 +1,149 @@
 <?php
 /**
- * Logging module output.
+ * Email logs screens.
  *
  * @package Welcome_Email_Editor
  */
 
 namespace Weed\Logs;
 
-use Weed\Base\Base_Output;
-
 defined( 'ABSPATH' ) || die( "Can't access directly" );
 
 /**
- * Class to set up Logging output.
+ * The email logs list and detail screens.
  */
-class Logs_Output extends Base_Output {
+class Logs_Output {
 
 	/**
-	 * The class instance.
-	 *
-	 * @var object
-	 */
-	public static $instance;
-
-	/**
-	 * The current module url.
-	 *
-	 * @var string
-	 */
-	public $url;
-
-	/**
-	 * Module constructor.
-	 */
-	public function __construct() {
-
-		$this->url = WEED_PLUGIN_URL . '/modules/settings';
-
-	}
-
-	/**
-	 * Get instance of the class.
-	 */
-	public static function get_instance() {
-
-		if ( null === self::$instance ) {
-			self::$instance = new self();
-		}
-
-		return self::$instance;
-
-	}
-
-	/**
-	 * Init the class setup.
-	 */
-	public static function init() {
-
-		$class = new self();
-		$class->setup();
-
-	}
-
-	/**
-	 * Setup Logging output.
+	 * Set up the hooks.
 	 */
 	public function setup() {
 
 		add_filter( 'manage_weed_email_logs_posts_columns', array( $this, 'set_custom_email_logs_columns' ) );
 		add_action( 'manage_weed_email_logs_posts_custom_column', array( $this, 'custom_email_logs_column' ), 10, 2 );
+		add_filter( 'post_row_actions', array( $this, 'row_actions' ), 10, 2 );
 		add_action( 'restrict_manage_posts', array( $this, 'filter_email_logs_by_status' ) );
 		add_action( 'pre_get_posts', array( $this, 'modify_email_logs_query' ) );
-		add_action( 'admin_head', array( $this, 'custom_email_logs_status_styles' ) );
-		add_action( 'admin_menu', array( $this, 'hide_email_logs_menu' ), 999 );
-		add_action( 'add_meta_boxes', array( $this, 'add_email_logs_metabox' ) );
+		add_action( 'add_meta_boxes_weed_email_logs', array( $this, 'add_email_logs_metabox' ) );
 		add_filter( 'get_search_query', array( $this, 'show_search_result_text' ) );
 
 	}
 
 	/**
-	 * Display Custom Columns in the Email Logs List Table
+	 * Columns of the email logs list.
 	 *
-	 * @param $columns.
+	 * @param array $columns The columns.
+	 *
+	 * @return array
 	 */
 	public function set_custom_email_logs_columns( $columns ) {
 
-		unset( $columns['date'] );
-
-		$columns['subject']   = __( 'Subject', 'welcome-email-editor' );
-		$columns['sender']    = __( 'Sender', 'welcome-email-editor' );
-		$columns['recipient'] = __( 'Recipient', 'welcome-email-editor' );
-		$columns['status']    = __( 'Status', 'welcome-email-editor' );
-		$columns['date']      = __( 'Date/Time', 'welcome-email-editor' );
-
-		return $columns;
+		return array(
+			'cb'        => isset( $columns['cb'] ) ? $columns['cb'] : '',
+			'title'     => __( 'Subject', 'welcome-email-editor' ),
+			'sender'    => __( 'Sender', 'welcome-email-editor' ),
+			'recipient' => __( 'Recipient', 'welcome-email-editor' ),
+			'status'    => __( 'Status', 'welcome-email-editor' ),
+			'date'      => __( 'Date', 'welcome-email-editor' ),
+		);
 
 	}
 
 	/**
-	 * Display Custom Columns Values in the Email Logs List Table
+	 * Values of the custom columns.
 	 *
-	 * @param $column, $post_id.
+	 * @param string $column  The column.
+	 * @param int    $post_id The log ID.
 	 */
 	public function custom_email_logs_column( $column, $post_id ) {
 
 		switch ( $column ) {
-			case 'subject':
-				echo esc_html( get_post_meta( $post_id, 'subject', true ) );
-				break;
 			case 'sender':
-				echo esc_html( get_post_meta( $post_id, 'sender', true ) );
-				break;
 			case 'recipient':
-				echo esc_html( get_post_meta( $post_id, 'recipient', true ) );
+				echo esc_html( get_post_meta( $post_id, $column, true ) );
 				break;
+
 			case 'status':
-				$status = get_post_meta( $post_id, 'status', true );
-				// Conditionally style the status
-				if ( $status == 'Success' ) {
-					echo '<span style="color: green; font-weight: bold;">' . esc_html( $status ) . '</span>';
-				} elseif ( $status == 'Failed' ) {
-					echo '<span style="color: red; font-weight: bold;">' . esc_html( $status ) . '</span>';
-				} else {
-					echo esc_html( $status );
-				}
-				break;
-			case 'date':
-				echo esc_html( get_the_date( '', $post_id ) );
+				$this->status_badge( get_post_meta( $post_id, 'status', true ) );
 				break;
 		}
 
 	}
 
 	/**
-	 * Add inline CSS for better styling.
+	 * Output a status badge.
+	 *
+	 * @param string $status "Success" or "Failed".
 	 */
-	public function custom_email_logs_status_styles() {
+	private function status_badge( $status ) {
 
-		echo '
-		<style>
-			.column-email_status { width: 150px; }
-		</style>
-		';
+		$labels = array(
+			'Success' => __( 'Success', 'welcome-email-editor' ),
+			'Failed'  => __( 'Failed', 'welcome-email-editor' ),
+		);
+
+		$class = 'Success' === $status ? 'is-success' : 'is-error';
+		$label = isset( $labels[ $status ] ) ? $labels[ $status ] : $status;
+
+		echo '<span class="weed-status-badge ' . esc_attr( $class ) . '">' . esc_html( $label ) . '</span>';
 
 	}
 
 	/**
-	 * Add the filter dropdown to the admin list view
+	 * Row actions: "View" and "Delete Permanently"/"Trash" (no edit or quick edit).
+	 *
+	 * @param array    $actions The row actions.
+	 * @param \WP_Post $post    The log.
+	 *
+	 * @return array
 	 */
-	public function filter_email_logs_by_status() {
+	public function row_actions( $actions, $post ) {
 
-		global $typenow;
-
-		// Only add the filter for the 'email_logs' post type
-		if ( $typenow == 'weed_email_logs' ) {
-			$selected = isset( $_GET['email_status'] ) ? $_GET['email_status'] : '';
-
-			// Dropdown options for email status
-			?>
-			<select name="email_status" id="email_status">
-				<option value=""><?php esc_html_e( 'All Statuses', 'welcome-email-editor' ); ?></option>
-				<option value="Success" <?php selected( $selected, 'Success' ); ?>><?php esc_html_e( 'Success', 'welcome-email-editor' ); ?></option>
-				<option value="Failed" <?php selected( $selected, 'Failed' ); ?>><?php esc_html_e( 'Failed', 'welcome-email-editor' ); ?></option>
-			</select>
-			<?php
+		if ( 'weed_email_logs' !== $post->post_type ) {
+			return $actions;
 		}
 
-	}
+		unset( $actions['inline hide-if-no-js'] );
 
-	/**
-	 * Hide the email logs menu page from the admin menu
-	 */
-	public function hide_email_logs_menu() {
-
-		// Check if the user does not have the 'manage_options' capability
-		if ( ! current_user_can( 'manage_options' ) ) {
-			// Remove the 'email_logs' menu page
-			remove_menu_page( 'edit.php?post_type=weed_email_logs' );
+		if ( isset( $actions['edit'] ) ) {
+			$actions['edit'] = '<a href="' . esc_url( get_edit_post_link( $post->ID ) ) . '">' . esc_html__( 'View', 'welcome-email-editor' ) . '</a>';
 		}
 
+		return $actions;
+
 	}
 
 	/**
-	 * Add metabox to the email logs post type
+	 * The status filter above the list.
+	 *
+	 * @param string $post_type The post type.
+	 */
+	public function filter_email_logs_by_status( $post_type ) {
+
+		if ( 'weed_email_logs' !== $post_type ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- List filter.
+		$selected = isset( $_GET['email_status'] ) ? sanitize_text_field( wp_unslash( $_GET['email_status'] ) ) : '';
+		?>
+		<label for="email_status" class="screen-reader-text"><?php esc_html_e( 'Filter by status', 'welcome-email-editor' ); ?></label>
+		<select name="email_status" id="email_status">
+			<option value=""><?php esc_html_e( 'All Statuses', 'welcome-email-editor' ); ?></option>
+			<option value="Success" <?php selected( $selected, 'Success' ); ?>><?php esc_html_e( 'Success', 'welcome-email-editor' ); ?></option>
+			<option value="Failed" <?php selected( $selected, 'Failed' ); ?>><?php esc_html_e( 'Failed', 'welcome-email-editor' ); ?></option>
+		</select>
+		<?php
+
+	}
+
+	/**
+	 * Replace the edit screen's boxes with the log details.
 	 */
 	public function add_email_logs_metabox() {
+
+		remove_meta_box( 'submitdiv', 'weed_email_logs', 'side' );
+		remove_meta_box( 'slugdiv', 'weed_email_logs', 'normal' );
 
 		add_meta_box(
 			'email_logs_metabox',
@@ -198,129 +157,125 @@ class Logs_Output extends Base_Output {
 	}
 
 	/**
-	 * Render the metabox content for the email logs post type
+	 * The log details.
 	 *
-	 * @param [object] $post The post object.
+	 * @param \WP_Post $post The log.
 	 */
 	public function email_logs_metabox_callback( $post ) {
 
-		// Retrieve meta data
-		$subject         = get_post_meta( $post->ID, 'subject', true );
-		$recipient       = get_post_meta( $post->ID, 'recipient', true );
 		$status          = get_post_meta( $post->ID, 'status', true );
-		$sender          = get_post_meta( $post->ID, 'sender', true );
 		$server_response = get_post_meta( $post->ID, 'server_response', true );
-
-		// Display the details with improved styling
+		$details         = array(
+			__( 'Subject', 'welcome-email-editor' )   => get_post_meta( $post->ID, 'subject', true ),
+			__( 'Sender', 'welcome-email-editor' )    => get_post_meta( $post->ID, 'sender', true ),
+			__( 'Recipient', 'welcome-email-editor' ) => get_post_meta( $post->ID, 'recipient', true ),
+			__( 'Date', 'welcome-email-editor' )      => get_the_date( '', $post ) . ' ' . get_the_time( '', $post ),
+		);
 		?>
-		<div class="email-log-details-wrapper">
-
-			<div class="email-log-details">
-				<label><?php esc_html_e( 'Email Subject:', 'welcome-email-editor' ); ?></label>
-				<?php echo esc_html( $subject ); ?>
-			</div>
-
-			<div class="email-log-details">
-				<label><?php esc_html_e( 'Sender:', 'welcome-email-editor' ); ?></label>
-				<?php echo esc_html( $sender ); ?>
-			</div>
-
-			<div class="email-log-details">
-				<label><?php esc_html_e( 'Recipient:', 'welcome-email-editor' ); ?></label>
-				<?php echo esc_html( $recipient ); ?>
-			</div>
-
-			<?php
-			// Display the status as a button with color and padding
-			$status_class = ( $status === 'Success' ) ? 'status-success' : 'status-failed';
-			?>
-			<div class="email-log-details">
-				<label><?php esc_html_e( 'Status:', 'welcome-email-editor' ); ?></label>
-				<span class="status-button <?php echo esc_attr( $status_class ); ?>">
-					<?php echo esc_html( $status ); ?>
-				</span>
-			</div>
-
-			<?php
-			// Display the server response with different colors based on the status
-			$response_class = ( $status === 'Success' ) ? 'server-response-success' : 'server-response-failed';
-			if ( ! empty( $server_response ) ) :
-				?>
-				<div class="email-log-details">
-					<label><?php esc_html_e( 'Server Response:', 'welcome-email-editor' ); ?></label>
-					<span class="<?php echo esc_attr( $response_class ); ?>">
-						<?php echo esc_html( $server_response ); ?>
-					</span>
-				</div>
+		<table class="form-table weed-email-log-details" role="presentation">
+			<?php foreach ( $details as $label => $value ) : ?>
+				<tr>
+					<th scope="row"><?php echo esc_html( $label ); ?></th>
+					<td><?php echo esc_html( $value ); ?></td>
+				</tr>
+			<?php endforeach; ?>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Status', 'welcome-email-editor' ); ?></th>
+				<td><?php $this->status_badge( $status ); ?></td>
+			</tr>
+			<?php if ( ! empty( $server_response ) ) : ?>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Server Response', 'welcome-email-editor' ); ?></th>
+					<td><?php echo esc_html( $server_response ); ?></td>
+				</tr>
 			<?php endif; ?>
-
-		</div>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Message', 'welcome-email-editor' ); ?></th>
+				<td>
+					<?php if ( wp_strip_all_tags( $post->post_content ) !== $post->post_content ) : ?>
+						<?php // HTML emails are shown in a sandboxed frame: no scripts, no access to the admin. ?>
+						<iframe class="weed-email-log-message" sandbox="" srcdoc="<?php echo esc_attr( $post->post_content ); ?>" title="<?php esc_attr_e( 'Message', 'welcome-email-editor' ); ?>"></iframe>
+					<?php else : ?>
+						<div class="weed-email-log-message is-text"><?php echo esc_html( $post->post_content ); ?></div>
+					<?php endif; ?>
+				</td>
+			</tr>
+		</table>
+		<p>
+			<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=weed_email_logs' ) ); ?>" class="button">&larr; <?php esc_html_e( 'Back to Email Logs', 'welcome-email-editor' ); ?></a>
+			<?php if ( current_user_can( 'delete_log', $post->ID ) ) : // phpcs:ignore WordPress.WP.Capabilities.Unknown -- The log post type's capability. ?>
+				<a href="<?php echo esc_url( get_delete_post_link( $post->ID, '', true ) ); ?>" class="button weed-delete-log"><?php esc_html_e( 'Delete Permanently', 'welcome-email-editor' ); ?></a>
+			<?php endif; ?>
+		</p>
 		<?php
 
 	}
 
 	/**
-	 * Modify the email logs query for search and status filtering.
+	 * Search by recipient & subject, filter by status.
 	 *
-	 * @param WP_Query $query The current query.
+	 * @param \WP_Query $query The query.
 	 */
 	public function modify_email_logs_query( $query ) {
 
 		global $pagenow;
 
-		// Ensure it's in the admin, is the main query, and for 'weed_email_logs' post type
-		if ( is_admin() && $query->is_main_query() && $query->get( 'post_type' ) === 'weed_email_logs' ) {
-			$meta_query = array( 'relation' => 'AND' );
-
-			// Handle search functionality
-			if ( $query->is_search() ) {
-				$search_term  = $query->get( 's' );
-				$meta_query[] = array(
-					'relation' => 'OR',
-					array(
-						'key'     => 'recipient',
-						'value'   => $search_term,
-						'compare' => 'LIKE',
-					),
-					array(
-						'key'     => 'subject',
-						'value'   => $search_term,
-						'compare' => 'LIKE',
-					),
-				);
-
-				$query->set( 's', '' );
-			}
-
-			// Handle status filtering
-			if ( $pagenow === 'edit.php' && isset( $_GET['email_status'] ) && $_GET['email_status'] !== '' ) {
-				$meta_query[] = array(
-					'key'     => 'status',
-					'value'   => sanitize_text_field( $_GET['email_status'] ),
-					'compare' => '=',
-				);
-			}
-
-			// Set the combined meta query
-			if ( count( $meta_query ) > 1 ) {
-				$query->set( 'meta_query', $meta_query );
-			}
+		if ( ! is_admin() || ! $query->is_main_query() || 'weed_email_logs' !== $query->get( 'post_type' ) ) {
+			return;
 		}
+
+		$meta_query = array( 'relation' => 'AND' );
+
+		if ( $query->is_search() ) {
+			$search_term  = $query->get( 's' );
+			$meta_query[] = array(
+				'relation' => 'OR',
+				array(
+					'key'     => 'recipient',
+					'value'   => $search_term,
+					'compare' => 'LIKE',
+				),
+				array(
+					'key'     => 'subject',
+					'value'   => $search_term,
+					'compare' => 'LIKE',
+				),
+			);
+
+			$query->set( 's', '' );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- List filter.
+		if ( 'edit.php' === $pagenow && ! empty( $_GET['email_status'] ) ) {
+			$meta_query[] = array(
+				'key'     => 'status',
+				'value'   => sanitize_text_field( wp_unslash( $_GET['email_status'] ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- List filter.
+				'compare' => '=',
+			);
+		}
+
+		if ( count( $meta_query ) > 1 ) {
+			$query->set( 'meta_query', $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Admin list only.
+		}
+
 	}
 
 	/**
-	 * Show the search results text in the email logs list table.
+	 * Keep the search term in the search box (the query's own term was cleared above).
 	 *
-	 * @param string $query The current query.
+	 * @param string $search_query The search query.
+	 *
+	 * @return string
 	 */
-	public function show_search_result_text( $query ) {
+	public function show_search_result_text( $search_query ) {
 
-		if ( is_admin() && isset( $_GET['post_type'] ) && $_GET['post_type'] === 'weed_email_logs' ) {
-			if ( isset( $_GET['s'] ) ) {
-				return sanitize_text_field( $_GET['s'] );
-			}
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only.
+		if ( is_admin() && isset( $_GET['post_type'], $_GET['s'] ) && 'weed_email_logs' === $_GET['post_type'] ) {
+			return sanitize_text_field( wp_unslash( $_GET['s'] ) );
 		}
-		return $query;
+		// phpcs:enable
+
+		return $search_query;
 
 	}
 

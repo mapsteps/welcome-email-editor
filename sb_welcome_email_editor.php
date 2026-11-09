@@ -1,10 +1,13 @@
 <?php
 /**
  * Plugin Name: Swift SMTP (formerly Welcome Email Editor)
- * Description: Swift SMTP is a free & simple SMTP Plugin for WordPress.
+ * Plugin URI: https://mapsteps.com
+ * Description: Swift SMTP is a free & simple SMTP plugin for WordPress. Send emails through your own SMTP server or Mailjet, log them and customize the WordPress welcome & reset password emails.
  * Version: 6.3
+ * Requires at least: 4.7
+ * Requires PHP: 5.6
  * Author: David Vongries
- * Author URI: https://davidvongries.com/
+ * Author URI: https://mapsteps.com
  * Text Domain: welcome-email-editor
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,20 +23,12 @@ define( 'WEED_PLUGIN_URL', rtrim( plugin_dir_url( __FILE__ ), '/' ) );
 define( 'WEED_PLUGIN_VERSION', '6.3' );
 define( 'WEED_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
-// Helper classes.
-require __DIR__ . '/helpers/class-screen-helper.php';
-require __DIR__ . '/helpers/class-content-helper.php';
-require __DIR__ . '/helpers/class-email-helper.php';
-
-// Base module.
-require __DIR__ . '/modules/base/class-base-module.php';
-require __DIR__ . '/modules/base/class-base-output.php';
-
-// Core classes.
-require __DIR__ . '/class-backwards-compatibility.php';
-require __DIR__ . '/class-vars.php';
-require __DIR__ . '/wp-new-user-notification.php';
-require __DIR__ . '/class-setup.php';
+require_once __DIR__ . '/inc/class-vars.php';
+require_once __DIR__ . '/inc/helpers/class-content-helper.php';
+require_once __DIR__ . '/inc/helpers/class-email-helper.php';
+require_once __DIR__ . '/inc/class-backwards-compatibility.php';
+require_once __DIR__ . '/inc/wp-new-user-notification.php';
+require_once __DIR__ . '/inc/class-setup.php';
 
 Weed\Backwards_Compatibility::init();
 Weed\Setup::init();
