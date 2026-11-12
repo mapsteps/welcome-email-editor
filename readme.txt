@@ -1,9 +1,9 @@
 === Swift SMTP (formerly Welcome Email Editor) ===
 Contributors: davidvongries
 Tags: smtp, wp mail smtp, email log, welcome email, mailjet
-Requires at least: 4.7
+Requires at least: 5.0
 Tested up to: 7.1
-Requires PHP: 5.6
+Requires PHP: 7.4
 Stable tag: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -108,6 +108,7 @@ They are kept, unless you turn on *Remove on Uninstall* under *Swift SMTP → Ot
 * Tweak: Deactivating the plugin no longer deletes the settings when "Remove on Uninstall" is on. Data is now removed only when the plugin is deleted.
 * Tweak: Hidden passwords in the [post_data] and [custom_fields] tags.
 * Tweak: Security improvements.
+* Tweak: Requires PHP 7.4 and WordPress 5.0.
 * Tweak: Tested up to WordPress 7.1.
 * Fixed: A "%" in a custom welcome email subject broke user registration.
 * Fixed: The test of the admin notification email was also sent to the additional recipients.
