@@ -85,6 +85,15 @@ class Smtp_Output {
 			return true;
 		}
 
+		$values = Vars::get( 'values' );
+
+		// Without keys there's no fallback either: fail with the API's error instead of sending through the server's mail().
+		if ( empty( $values['mailjet_api_key'] ) || empty( $values['mailjet_secret_key'] ) ) {
+			do_action( 'wp_mail_failed', new \WP_Error( 'wp_mail_failed', Vars::get( 'wp_mail_failed' ), $atts ) );
+
+			return false;
+		}
+
 		// The API failed: let wp_mail() continue and send through Mailjet's SMTP server instead (see phpmailer_init()).
 		$this->api_failed = true;
 
