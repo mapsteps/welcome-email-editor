@@ -44,7 +44,9 @@ class Setup {
 		// Load the saved settings once at the start of each request.
 		$this->set_initial_data();
 
-		add_action( 'updated_option_weed_settings', array( $this, 'handle_updated_option' ), 10, 2 );
+		// Use settings saved during this request right away (first save: add_option, later: update_option).
+		add_action( 'update_option_weed_settings', array( $this, 'handle_updated_option' ), 10, 2 );
+		add_action( 'add_option_weed_settings', array( $this, 'handle_added_option' ), 10, 2 );
 		add_action( 'init', array( $this, 'update_initial_data' ), 1 );
 		add_filter( 'plugin_action_links_' . WEED_PLUGIN_BASENAME, array( $this, 'plugin_action_links' ) );
 		add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
@@ -129,6 +131,18 @@ class Setup {
 	public function handle_updated_option( $old_value, $value ) {
 
 		Vars::set( 'values', ( new Content_Helper() )->parse_settings( is_array( $value ) ? $value : array() ) );
+
+	}
+
+	/**
+	 * Refresh the settings after they were saved for the first time.
+	 *
+	 * @param string $option The option name.
+	 * @param mixed  $value  The option value.
+	 */
+	public function handle_added_option( $option, $value ) {
+
+		$this->handle_updated_option( null, $value );
 
 	}
 
