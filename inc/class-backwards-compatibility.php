@@ -76,63 +76,63 @@ class Backwards_Compatibility {
 		 *
 		 * The "Mail Content Type" has "html" as the default value for it's selectbox.
 		 */
-		if ( $old_settings->set_global_headers ) {
-			if ( $old_settings->header_from_email ) {
+		if ( ! empty( $old_settings->set_global_headers ) ) {
+			if ( ! empty( $old_settings->header_from_email ) ) {
 				$settings['from_email'] = $old_settings->header_from_email;
 			}
 
-			if ( $old_settings->header_from_name ) {
+			if ( ! empty( $old_settings->header_from_name ) ) {
 				$settings['from_name'] = $old_settings->header_from_name;
 			}
 
-			if ( $old_settings->header_send_as ) {
+			if ( ! empty( $old_settings->header_send_as ) ) {
 				$settings['content_type'] = $old_settings->header_send_as;
 			}
 		}
 
 		// User welcome email metabox.
 
-		if ( $old_settings->user_subject ) {
+		if ( ! empty( $old_settings->user_subject ) ) {
 			$settings['user_welcome_email_subject'] = $old_settings->user_subject;
 		}
 
-		if ( $old_settings->user_body ) {
+		if ( ! empty( $old_settings->user_body ) ) {
 			$settings['user_welcome_email_body'] = $old_settings->user_body;
 		}
 
-		if ( $old_settings->we_attachment_url ) {
+		if ( ! empty( $old_settings->we_attachment_url ) ) {
 			$settings['user_welcome_email_attachment_url'] = $old_settings->we_attachment_url;
 		}
 
-		if ( $old_settings->header_reply_to ) {
+		if ( ! empty( $old_settings->header_reply_to ) ) {
 			$settings['user_welcome_email_reply_to_email'] = $old_settings->header_reply_to;
 		}
 
-		if ( $old_settings->header_additional ) {
+		if ( ! empty( $old_settings->header_additional ) ) {
 			$settings['user_welcome_email_additional_headers'] = $old_settings->header_additional;
 		}
 
 		// Admin new user notification metabox.
 
-		if ( $old_settings->admin_subject ) {
+		if ( ! empty( $old_settings->admin_subject ) ) {
 			$settings['admin_new_user_notif_email_subject'] = $old_settings->admin_subject;
 		}
 
-		if ( $old_settings->admin_body ) {
+		if ( ! empty( $old_settings->admin_body ) ) {
 			$settings['admin_new_user_notif_email_body'] = $old_settings->admin_body;
 		}
 
-		if ( $old_settings->admin_notify_user_id ) {
+		if ( ! empty( $old_settings->admin_notify_user_id ) ) {
 			$settings['admin_new_user_notif_email_custom_recipients'] = $old_settings->admin_notify_user_id;
 		}
 
 		// Reset password metabox.
 
-		if ( $old_settings->password_reminder_subject ) {
+		if ( ! empty( $old_settings->password_reminder_subject ) ) {
 			$settings['reset_password_email_subject'] = $old_settings->password_reminder_subject;
 		}
 
-		if ( $old_settings->password_reminder_body ) {
+		if ( ! empty( $old_settings->password_reminder_body ) ) {
 			$settings['reset_password_email_body'] = $old_settings->password_reminder_body;
 		}
 
