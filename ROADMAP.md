@@ -6,7 +6,6 @@ Features the user wants, not started yet. Build them on top of 7.0.
 
 - **Resend from the log:** one click to send a failed (or any) email again.
 - **Failure alerts:** get an email, Slack or Discord message when sending fails.
-- **Overview:** sent vs. failed in the last 7/30 days, as a dashboard widget or at the top of the logs.
 
 ## Deliverability
 

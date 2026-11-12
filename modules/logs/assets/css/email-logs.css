@@ -58,3 +58,51 @@ iframe.weed-email-log-message {
 .post-type-weed_email_logs .column-status {
 	width: 110px;
 }
+
+/* Overview: sent vs. failed, above the list. */
+.weed-logs-overview {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin: 16px 0 8px;
+}
+
+.weed-logs-overview-period {
+	flex: 1 1 260px;
+	padding: 16px 20px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background-color: #fff;
+}
+
+.weed-logs-overview-period h2 {
+	margin: 0 0 12px;
+	font-size: 14px;
+}
+
+.weed-logs-overview-numbers {
+	display: flex;
+	gap: 32px;
+}
+
+.weed-logs-overview-number strong {
+	display: block;
+	font-size: 28px;
+	line-height: 1.2;
+}
+
+.weed-logs-overview-number a {
+	text-decoration: none;
+}
+
+.weed-logs-overview-number.is-success strong {
+	color: #00704a;
+}
+
+.weed-logs-overview-number.is-error strong {
+	color: #b32d2e;
+}
+
+.weed-logs-overview-number span {
+	color: #646970;
+}

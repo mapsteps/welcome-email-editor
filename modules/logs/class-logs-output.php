@@ -28,6 +28,106 @@ class Logs_Output {
 		add_action( 'pre_get_posts', array( $this, 'modify_email_logs_query' ) );
 		add_action( 'add_meta_boxes_weed_email_logs', array( $this, 'add_email_logs_metabox' ) );
 		add_filter( 'get_search_query', array( $this, 'show_search_result_text' ) );
+		add_filter( 'views_edit-weed_email_logs', array( $this, 'overview' ) );
+
+	}
+
+	/**
+	 * Count the sent and failed emails of the last 7 and 30 days.
+	 *
+	 * @return array Counts per period (7, 30), each with 'Success' and 'Failed'.
+	 */
+	public function get_overview_counts() {
+
+		global $wpdb;
+
+		// Log dates are stored in the site's time zone.
+		$now = current_time( 'timestamp' ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- Compared with post_date, which is local time.
+
+		$counts = array();
+
+		foreach ( array( 7, 30 ) as $days ) {
+			$counts[ $days ] = array(
+				'Success' => 0,
+				'Failed'  => 0,
+			);
+		}
+
+		// One query for both periods.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Counts change with every email.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT pm.meta_value AS status,
+					SUM( p.post_date >= %s ) AS last_7,
+					COUNT(*) AS last_30
+				FROM {$wpdb->posts} p
+				INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = 'status'
+				WHERE p.post_type = 'weed_email_logs'
+					AND p.post_status = 'publish'
+					AND p.post_date >= %s
+				GROUP BY pm.meta_value",
+				gmdate( 'Y-m-d H:i:s', $now - 7 * DAY_IN_SECONDS ),
+				gmdate( 'Y-m-d H:i:s', $now - 30 * DAY_IN_SECONDS )
+			)
+		);
+
+		foreach ( $rows as $row ) {
+			if ( isset( $counts[7][ $row->status ] ) ) {
+				$counts[7][ $row->status ]  = (int) $row->last_7;
+				$counts[30][ $row->status ] = (int) $row->last_30;
+			}
+		}
+
+		return $counts;
+
+	}
+
+	/**
+	 * Sent vs. failed emails, above the email logs list.
+	 *
+	 * Printed while WordPress outputs the list's views (All | Published), so it sits right above the list, below any notices.
+	 *
+	 * @param array $views The list views.
+	 *
+	 * @return array
+	 */
+	public function overview( $views ) {
+
+		$counts  = $this->get_overview_counts();
+		$periods = array(
+			7  => __( 'Last 7 days', 'welcome-email-editor' ),
+			30 => __( 'Last 30 days', 'welcome-email-editor' ),
+		);
+		$failed  = admin_url( 'edit.php?post_type=weed_email_logs&email_status=Failed' );
+
+		?>
+		<div class="weed-logs-overview">
+			<?php foreach ( $periods as $days => $label ) : ?>
+				<div class="weed-logs-overview-period">
+					<h2><?php echo esc_html( $label ); ?></h2>
+					<div class="weed-logs-overview-numbers">
+						<div class="weed-logs-overview-number is-success">
+							<strong><?php echo esc_html( number_format_i18n( $counts[ $days ]['Success'] ) ); ?></strong>
+							<span><?php esc_html_e( 'Sent', 'welcome-email-editor' ); ?></span>
+						</div>
+						<div class="weed-logs-overview-number<?php echo $counts[ $days ]['Failed'] ? ' is-error' : ''; ?>">
+							<?php if ( $counts[ $days ]['Failed'] ) : ?>
+								<a href="<?php echo esc_url( $failed ); ?>">
+									<strong><?php echo esc_html( number_format_i18n( $counts[ $days ]['Failed'] ) ); ?></strong>
+									<span><?php esc_html_e( 'Failed', 'welcome-email-editor' ); ?></span>
+								</a>
+							<?php else : ?>
+								<strong>0</strong>
+								<span><?php esc_html_e( 'Failed', 'welcome-email-editor' ); ?></span>
+							<?php endif; ?>
+						</div>
+					</div>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<?php
+
+		return $views;
 
 	}
 

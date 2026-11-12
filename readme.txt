@@ -25,7 +25,7 @@ Send all WordPress emails through your own SMTP server, with SSL or TLS encrypti
 * Send a test email to check your settings
 
 = 💾 Email logging =
-Keep a record of every email your website sends. See the subject, sender, recipient and status of each email, search the logs and filter them by status.
+Keep a record of every email your website sends. See the subject, sender, recipient and status of each email, search the logs and filter them by status. An overview shows how many emails were sent and how many failed in the last 7 and 30 days.
 
 = 📨 Custom welcome emails =
 When a user signs up or is added to your website, WordPress emails the new user and the site admin. Swift SMTP lets you change those emails.
@@ -98,6 +98,7 @@ They are kept, unless you turn on *Remove on Uninstall* under *Swift SMTP → Ot
 = 7.0 | November 12, 2026 =
 * New: Redesigned settings page.
 * New: Email logs open in a clean, read-only view that shows the message.
+* New: Email logs overview: sent vs. failed emails in the last 7 and 30 days.
 * New: Old email logs are deleted automatically after 60 days (change it under Email Logging, 0 keeps them forever).
 * Tweak: The test email buttons save your settings first, so you always test what's on the screen.
 * Tweak: Saved SMTP passwords and Mailjet secret keys no longer appear in the page source.
