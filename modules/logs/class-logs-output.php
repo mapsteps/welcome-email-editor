@@ -102,26 +102,59 @@ class Logs_Output {
 
 		?>
 		<div class="weed-logs-overview">
-			<?php foreach ( $periods as $days => $label ) : ?>
+			<?php
+			foreach ( $periods as $days => $label ) :
+				$sent_count   = $counts[ $days ]['Success'];
+				$failed_count = $counts[ $days ]['Failed'];
+				$total        = $sent_count + $failed_count;
+				$sent_share   = $total ? round( $sent_count / $total * 100 ) : 0;
+
+				// Show 99% instead of rounding up to 100% when something failed.
+				if ( $failed_count && 100 === (int) $sent_share ) {
+					$sent_share = 99;
+				}
+				?>
 				<div class="weed-logs-overview-period">
-					<h2><?php echo esc_html( $label ); ?></h2>
-					<div class="weed-logs-overview-numbers">
-						<div class="weed-logs-overview-number is-success">
-							<strong><?php echo esc_html( number_format_i18n( $counts[ $days ]['Success'] ) ); ?></strong>
-							<span><?php esc_html_e( 'Sent', 'welcome-email-editor' ); ?></span>
-						</div>
-						<div class="weed-logs-overview-number<?php echo $counts[ $days ]['Failed'] ? ' is-error' : ''; ?>">
-							<?php if ( $counts[ $days ]['Failed'] ) : ?>
-								<a href="<?php echo esc_url( $failed ); ?>">
-									<strong><?php echo esc_html( number_format_i18n( $counts[ $days ]['Failed'] ) ); ?></strong>
-									<span><?php esc_html_e( 'Failed', 'welcome-email-editor' ); ?></span>
-								</a>
-							<?php else : ?>
-								<strong>0</strong>
-								<span><?php esc_html_e( 'Failed', 'welcome-email-editor' ); ?></span>
-							<?php endif; ?>
-						</div>
+					<div class="weed-logs-overview-head">
+						<h2><?php echo esc_html( $label ); ?></h2>
+						<?php if ( $total ) : ?>
+							<span class="weed-logs-overview-rate<?php echo $failed_count ? ' has-failed' : ''; ?>">
+								<?php
+								/* translators: %s: Percentage of emails sent successfully. */
+								echo esc_html( sprintf( __( '%s%% delivered', 'welcome-email-editor' ), number_format_i18n( $sent_share ) ) );
+								?>
+							</span>
+						<?php endif; ?>
 					</div>
+
+					<div class="weed-logs-overview-bar" aria-hidden="true">
+						<?php if ( $total ) : ?>
+							<span class="is-success" style="width: <?php echo esc_attr( $sent_count / $total * 100 ); ?>%;"></span>
+							<span class="is-error" style="width: <?php echo esc_attr( $failed_count / $total * 100 ); ?>%;"></span>
+						<?php endif; ?>
+					</div>
+
+					<?php if ( $total ) : ?>
+						<p class="weed-logs-overview-legend">
+							<span class="is-success">
+								<?php
+								/* translators: %s: Number of emails. */
+								echo esc_html( sprintf( _n( '%s sent', '%s sent', $sent_count, 'welcome-email-editor' ), number_format_i18n( $sent_count ) ) );
+								?>
+							</span>
+							<?php
+							/* translators: %s: Number of emails. */
+							$failed_label = sprintf( _n( '%s failed', '%s failed', $failed_count, 'welcome-email-editor' ), number_format_i18n( $failed_count ) );
+							?>
+							<?php if ( $failed_count ) : ?>
+								<a href="<?php echo esc_url( $failed ); ?>" class="is-error"><?php echo esc_html( $failed_label ); ?></a>
+							<?php else : ?>
+								<span class="is-none"><?php echo esc_html( $failed_label ); ?></span>
+							<?php endif; ?>
+						</p>
+					<?php else : ?>
+						<p class="weed-logs-overview-legend"><?php esc_html_e( 'No emails yet.', 'welcome-email-editor' ); ?></p>
+					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
 		</div>
