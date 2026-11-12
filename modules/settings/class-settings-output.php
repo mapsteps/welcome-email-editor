@@ -200,7 +200,10 @@ class Settings_Output {
 			$admin_email,
 		);
 
-		return str_ireplace( $find, $replace, $values['from_email'] );
+		$custom_from_email = trim( str_ireplace( $find, $replace, $values['from_email'] ) );
+
+		// A typo in the setting would make every email fail ("Invalid address"): keep the original sender then.
+		return is_email( $custom_from_email ) ? $custom_from_email : $from_email;
 
 	}
 
