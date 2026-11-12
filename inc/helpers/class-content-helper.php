@@ -85,13 +85,7 @@ class Content_Helper {
 	 */
 	public function format_data_for_email( $data ) {
 
-		$data = is_array( $data ) ? $data : array();
-
-		foreach ( $data as $key => $value ) {
-			if ( preg_match( '/pass|pwd|nonce|token|secret|key/i', (string) $key ) ) {
-				$data[ $key ] = '*****';
-			}
-		}
+		$data = is_array( $data ) ? $this->hide_secrets( $data ) : array();
 
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- Readable output for the admin email.
 		$output = print_r( $data, true );
@@ -104,6 +98,27 @@ class Content_Helper {
 		}
 
 		return '<pre>' . esc_html( $output ) . '</pre>';
+
+	}
+
+	/**
+	 * Hide the values of keys that look like passwords or secrets, in nested arrays too (e.g. user[password]).
+	 *
+	 * @param array $data The data.
+	 *
+	 * @return array
+	 */
+	private function hide_secrets( $data ) {
+
+		foreach ( $data as $key => $value ) {
+			if ( preg_match( '/pass|pwd|nonce|token|secret|key/i', (string) $key ) ) {
+				$data[ $key ] = '*****';
+			} elseif ( is_array( $value ) ) {
+				$data[ $key ] = $this->hide_secrets( $value );
+			}
+		}
+
+		return $data;
 
 	}
 
