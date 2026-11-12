@@ -113,6 +113,11 @@ class Logs_Output {
 				if ( $failed_count && 100 === (int) $sent_share ) {
 					$sent_share = 99;
 				}
+
+				// Likewise 1% instead of 0% when something was sent.
+				if ( $sent_count && 0 === (int) $sent_share ) {
+					$sent_share = 1;
+				}
 				?>
 				<div class="weed-logs-overview-period">
 					<div class="weed-logs-overview-head">
@@ -129,8 +134,9 @@ class Logs_Output {
 
 					<div class="weed-logs-overview-bar" aria-hidden="true">
 						<?php if ( $total ) : ?>
-							<span class="is-success" style="width: <?php echo esc_attr( $sent_count / $total * 100 ); ?>%;"></span>
-							<span class="is-error" style="width: <?php echo esc_attr( $failed_count / $total * 100 ); ?>%;"></span>
+							<?php // %F: always a dot, no exponent, whatever the server's locale. ?>
+							<span class="is-success" style="width: <?php echo esc_attr( sprintf( '%.2F', $sent_count / $total * 100 ) ); ?>%;"></span>
+							<span class="is-error" style="width: <?php echo esc_attr( sprintf( '%.2F', $failed_count / $total * 100 ) ); ?>%;"></span>
 						<?php endif; ?>
 					</div>
 
