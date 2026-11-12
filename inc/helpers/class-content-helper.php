@@ -98,11 +98,12 @@ class Content_Helper {
 
 		$values = \Weed\Vars::get( 'values' );
 
-		if ( isset( $values['content_type'] ) && 'html' === $values['content_type'] ) {
-			$output = esc_html( $output );
+		// Plain-text emails get the text as it is.
+		if ( ! isset( $values['content_type'] ) || 'html' !== $values['content_type'] ) {
+			return $output;
 		}
 
-		return '<pre>' . $output . '</pre>';
+		return '<pre>' . esc_html( $output ) . '</pre>';
 
 	}
 

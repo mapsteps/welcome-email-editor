@@ -23,6 +23,7 @@ class Logs_Output {
 		add_action( 'manage_weed_email_logs_posts_custom_column', array( $this, 'custom_email_logs_column' ), 10, 2 );
 		add_filter( 'post_row_actions', array( $this, 'row_actions' ), 10, 2 );
 		add_filter( 'bulk_actions-edit-weed_email_logs', array( $this, 'bulk_actions' ) );
+		add_filter( 'bulk_post_updated_messages', array( $this, 'bulk_messages' ), 10, 2 );
 		add_action( 'restrict_manage_posts', array( $this, 'filter_email_logs_by_status' ) );
 		add_action( 'pre_get_posts', array( $this, 'modify_email_logs_query' ) );
 		add_action( 'add_meta_boxes_weed_email_logs', array( $this, 'add_email_logs_metabox' ) );
@@ -126,6 +127,29 @@ class Logs_Output {
 		unset( $actions['edit'] );
 
 		return $actions;
+
+	}
+
+	/**
+	 * "1 email log permanently deleted." instead of WordPress' "1 post …".
+	 *
+	 * @param array $messages    The messages per post type.
+	 * @param array $bulk_counts The number of affected posts per action.
+	 *
+	 * @return array
+	 */
+	public function bulk_messages( $messages, $bulk_counts ) {
+
+		$messages['weed_email_logs'] = array(
+			/* translators: %s: Number of email logs. */
+			'deleted'   => _n( '%s email log permanently deleted.', '%s email logs permanently deleted.', $bulk_counts['deleted'], 'welcome-email-editor' ),
+			/* translators: %s: Number of email logs. */
+			'trashed'   => _n( '%s email log moved to the Trash.', '%s email logs moved to the Trash.', $bulk_counts['trashed'], 'welcome-email-editor' ),
+			/* translators: %s: Number of email logs. */
+			'untrashed' => _n( '%s email log restored from the Trash.', '%s email logs restored from the Trash.', $bulk_counts['untrashed'], 'welcome-email-editor' ),
+		);
+
+		return $messages;
 
 	}
 

@@ -26,12 +26,20 @@ class Smtp_Output {
 	public $api_failed = false;
 
 	/**
+	 * Why the Mailjet API failed for the current email.
+	 *
+	 * @var string
+	 */
+	private $api_error = '';
+
+	/**
 	 * Set up the hooks.
 	 */
 	public function setup() {
 
 		add_filter( 'pre_wp_mail', array( $this, 'maybe_use_mailjet_api' ), 10, 2 );
 		add_action( 'phpmailer_init', array( $this, 'phpmailer_init' ), 9999 );
+		add_action( 'wp_mail_failed', array( $this, 'add_api_error' ), 5 );
 		add_action( 'wp_mail_failed', array( $this, 'wp_mail_failed' ), 10 );
 
 	}
@@ -60,6 +68,7 @@ class Smtp_Output {
 	public function maybe_use_mailjet_api( $short_circuit, $atts ) {
 
 		$this->api_failed = false;
+		$this->api_error  = '';
 
 		if ( null !== $short_circuit || 'mailjet_api' !== $this->mailer_type() ) {
 			return $short_circuit;
@@ -96,6 +105,7 @@ class Smtp_Output {
 
 		// The API failed: let wp_mail() continue and send through Mailjet's SMTP server instead (see phpmailer_init()).
 		$this->api_failed = true;
+		$this->api_error  = (string) Vars::get( 'wp_mail_failed' );
 
 		return null;
 
@@ -150,6 +160,30 @@ class Smtp_Output {
 			$php_mailer->SMTPSecure = 'ssl' === $values['smtp_encryption'] ? 'ssl' : 'tls';
 		}
 		// phpcs:enable
+
+	}
+
+	/**
+	 * When the SMTP fallback fails too, put the API's error first: it's the one that explains the problem.
+	 *
+	 * Runs before the email log and the test email read the message.
+	 *
+	 * @param \WP_Error $wp_error The error.
+	 */
+	public function add_api_error( $wp_error ) {
+
+		if ( ! $this->api_failed || ! $this->api_error || empty( $wp_error->errors['wp_mail_failed'][0] ) ) {
+			return;
+		}
+
+		$wp_error->errors['wp_mail_failed'][0] = sprintf(
+			/* translators: 1: The Mailjet API's error, 2: The SMTP error. */
+			__( '%1$s The fallback through Mailjet\'s SMTP server failed too: %2$s', 'welcome-email-editor' ),
+			rtrim( $this->api_error, '.' ) . '.',
+			$wp_error->errors['wp_mail_failed'][0]
+		);
+
+		$this->api_error = '';
 
 	}
 
