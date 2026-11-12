@@ -104,6 +104,23 @@
 		});
 	});
 
+	/* Email logging: "Keep Logs For" only matters while logging is on
+	   ========================================================================== */
+
+	var loggingField = document.getElementById("weed_settings--enable_email_logging");
+	var retentionRow = form.querySelector(".weed-logs-retention");
+
+	if (loggingField && retentionRow) {
+		loggingField.addEventListener("change", function () {
+			var input = retentionRow.querySelector("input");
+
+			retentionRow.classList.toggle("row-disabled", !loggingField.checked);
+
+			// Read-only (not disabled), so the value is still saved.
+			if (input) input.readOnly = !loggingField.checked;
+		});
+	}
+
 	/* Template tags: click to copy
 	   ========================================================================== */
 
