@@ -138,6 +138,24 @@ body {
 	}
 }
 
+/* Boxes side by side: <div class="heatbox-columns"><div class="heatbox">…</div><div class="heatbox">…</div></div> */
+.heatbox-columns {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--heatbox-gap);
+	margin-bottom: var(--heatbox-gap);
+}
+
+.heatbox-columns > .heatbox {
+	margin-bottom: 0;
+}
+
+@media screen and (max-width: 782px) {
+	.heatbox-columns {
+		grid-template-columns: 1fr;
+	}
+}
+
 /* Divider */
 .heatbox-divider {
 	width: 100%;
@@ -491,7 +509,7 @@ body {
 
 .heatbox .form-table th,
 .heatbox .form-table td {
-	padding: 24px var(--heatbox-box-padding);
+	padding: 16px var(--heatbox-box-padding);
 	vertical-align: top;
 }
 
@@ -499,9 +517,11 @@ body {
 	padding-inline-start: 0;
 }
 
-/* Labels line up with the middle of a field */
+/* Labels line up with the middle of a field.
+   A wider label column keeps descriptions from wrapping into tall rows. */
 .heatbox .form-table th {
-	padding-top: 33px;
+	width: 240px;
+	padding-top: 25px;
 }
 
 /* Toggles line up with the row label */
@@ -521,17 +541,18 @@ body {
 
 @media screen and (max-width: 782px) {
 	.heatbox .form-table th {
-		padding-top: 24px;
+		width: auto;
+		padding-top: 16px;
 		padding-bottom: 0;
 	}
 
 	.heatbox .form-table td {
-		padding: 10px var(--heatbox-box-padding) 24px;
+		padding: 8px var(--heatbox-box-padding) 16px;
 	}
 }
 
 .heatbox .form-table th .description {
-	margin-top: 10px;
+	margin: 6px 0 0;
 }
 
 .heatbox .setting-fields .setting-field {
@@ -833,6 +854,48 @@ body {
 
 .heatbox-wrap .button-small {
 	border-radius: var(--heatbox-radius-small);
+}
+
+/* File picker: a field with a button like the others (the browser's "No file chosen" text stays) */
+.heatbox-wrap input[type="file"] {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--heatbox-control-height);
+	padding: 3px;
+	font-size: 13px;
+	color: var(--heatbox-text-muted);
+	background: var(--heatbox-surface);
+	border: 1px solid var(--heatbox-border);
+	border-radius: var(--heatbox-radius-control);
+	cursor: pointer;
+	transition: border-color var(--heatbox-transition);
+}
+
+.heatbox-wrap input[type="file"]:hover {
+	border-color: var(--heatbox-accent);
+}
+
+.heatbox-wrap input[type="file"]:focus-visible {
+	border-color: var(--heatbox-accent);
+	outline: 1px solid var(--heatbox-accent);
+}
+
+.heatbox-wrap input[type="file"]::file-selector-button {
+	min-height: 32px;
+	margin-inline-end: 12px;
+	padding: 0 14px;
+	font: inherit;
+	font-weight: 500;
+	color: var(--heatbox-accent);
+	background: var(--heatbox-accent-soft);
+	border: 1px solid var(--heatbox-accent-soft-border);
+	border-radius: var(--heatbox-radius-small);
+	cursor: pointer;
+	transition: background-color var(--heatbox-transition), border-color var(--heatbox-transition);
+}
+
+.heatbox-wrap input[type="file"]:hover::file-selector-button {
+	border-color: var(--heatbox-accent);
 }
 
 .heatbox-wrap .button-full {
