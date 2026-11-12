@@ -231,6 +231,9 @@ class Content_Helper {
 			'mailjet_api_key'                              => '',
 			'mailjet_secret_key'                           => '',
 
+			// Email logs.
+			'email_logs_retention_days'                    => 60,
+
 			// Welcome email settings - for user.
 			/* translators: %s will be replaced with the site name. */
 			'user_welcome_email_subject'                   => sprintf( __( '%s Login Details', 'welcome-email-editor' ), '[[blog_name]]' ),

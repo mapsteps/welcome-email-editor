@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || die( "Can't access directly" );
 <tr>
 	<th scope="row">
 		<?php esc_html_e( 'Test Email', 'welcome-email-editor' ); ?>
-		<p class="description"><?php esc_html_e( 'Sends this email to you. Save your changes first.', 'welcome-email-editor' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Saves your changes and sends this email to you.', 'welcome-email-editor' ); ?></p>
 	</th>
 	<td>
 		<div class="weed-test-email">

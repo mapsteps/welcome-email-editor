@@ -39,6 +39,7 @@ defined( 'ABSPATH' ) || die( "Can't access directly" );
 		<tr>
 			<th scope="row">
 				<label for="weed_settings--user_welcome_email_reply_to_email"><?php esc_html_e( '"Reply-To" Email', 'welcome-email-editor' ); ?></label>
+				<p class="description"><?php esc_html_e( 'Where replies go. Also used for the admin notification email below.', 'welcome-email-editor' ); ?></p>
 			</th>
 			<td>
 				<input type="text" name="weed_settings[user_welcome_email_reply_to_email]" id="weed_settings--user_welcome_email_reply_to_email" class="regular-text" value="<?php echo esc_attr( $weed_values['user_welcome_email_reply_to_email'] ); ?>">
@@ -55,7 +56,7 @@ defined( 'ABSPATH' ) || die( "Can't access directly" );
 		<tr>
 			<th scope="row">
 				<label for="weed_settings--user_welcome_email_additional_headers"><?php esc_html_e( 'Additional Email Headers', 'welcome-email-editor' ); ?></label>
-				<p class="description"><?php esc_html_e( 'One header per line, e.g. "Bcc: name@example.com".', 'welcome-email-editor' ); ?></p>
+				<p class="description"><?php esc_html_e( 'One header per line, e.g. "Bcc: name@example.com". Also added to the admin notification email below.', 'welcome-email-editor' ); ?></p>
 			</th>
 			<td>
 				<textarea name="weed_settings[user_welcome_email_additional_headers]" id="weed_settings--user_welcome_email_additional_headers" class="large-text" rows="4"><?php echo esc_textarea( $weed_values['user_welcome_email_additional_headers'] ); ?></textarea>

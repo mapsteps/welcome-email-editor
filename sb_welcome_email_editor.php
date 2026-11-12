@@ -32,3 +32,5 @@ require_once __DIR__ . '/inc/class-setup.php';
 
 Weed\Backwards_Compatibility::init();
 Weed\Setup::init();
+
+register_deactivation_hook( __FILE__, array( 'Weed\Setup', 'deactivate' ) );

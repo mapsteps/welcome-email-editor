@@ -14,6 +14,8 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || die( "Can't access directly" );
  */
 function weed_uninstall_site() {
 
+	wp_clear_scheduled_hook( 'weed_delete_old_email_logs' );
+
 	$settings = get_option( 'weed_settings' );
 
 	if ( ! is_array( $settings ) || empty( $settings['remove_on_uninstall'] ) ) {

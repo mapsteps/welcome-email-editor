@@ -189,6 +189,27 @@
 		notice.classList.add("is-shown");
 	}
 
+	/**
+	 * Save the settings form in the background.
+	 *
+	 * @return {Promise} Resolves when saved, rejects when saving failed.
+	 */
+	function saveSettings() {
+		return window
+			.fetch(form.action, {
+				method: "POST",
+				body: new FormData(form),
+				credentials: "same-origin",
+				// options.php answers with a redirect back to the page: no need to load it.
+				redirect: "manual",
+			})
+			.then(function (response) {
+				if ("opaqueredirect" !== response.type && !response.ok) {
+					throw new Error("save failed");
+				}
+			});
+	}
+
 	[].forEach.call(document.querySelectorAll(".weed-test-email-button"), function (button) {
 		var notice = button.parentNode.querySelector(".weed-test-email-notice");
 
@@ -211,23 +232,31 @@
 
 			if (notice) notice.classList.remove("is-shown");
 
-			$.ajax({
-				url: window.ajaxurl,
-				type: "POST",
-				dataType: "json",
-				data: request,
-			})
-				.done(function (r) {
-					var success = !!(r && r.success);
+			// The test uses the saved settings, so save what's on screen first.
+			saveSettings()
+				.then(function () {
+					return $.ajax({
+						url: window.ajaxurl,
+						type: "POST",
+						dataType: "json",
+						data: request,
+					}).then(
+						function (r) {
+							var success = !!(r && r.success);
 
-					showNotice(notice, r && r.data ? String(r.data) : data.i18n.error, success);
-				})
-				.fail(function (jqXHR) {
-					var r = jqXHR.responseJSON;
+							showNotice(notice, r && r.data ? String(r.data) : data.i18n.error, success);
+						},
+						function (jqXHR) {
+							var r = jqXHR.responseJSON;
 
-					showNotice(notice, r && r.data ? String(r.data) : data.i18n.error, false);
+							showNotice(notice, r && r.data ? String(r.data) : data.i18n.error, false);
+						}
+					);
 				})
-				.always(function () {
+				.catch(function () {
+					showNotice(notice, data.i18n.saveError, false);
+				})
+				.then(function () {
 					button.classList.remove("is-loading");
 				});
 		});

@@ -47,7 +47,7 @@ One clean settings page, no upsells, no bloat.
 1. Go to *Swift SMTP → SMTP Settings*.
 2. Choose how to send emails: *SMTP* or *Mailjet API*.
 3. Enter your SMTP host, encryption, port, username and password (or your Mailjet API keys) and click *Save Changes*.
-4. Send a test email from the box on the right to check that everything works.
+4. Send a test email from the box on the right to check that everything works (it saves your settings first).
 5. Optional: turn on *Email Logging* and customize the emails under *Welcome Email Editor*.
 
 == What's next? ==
@@ -82,7 +82,7 @@ Your email provider lists them, usually as "SMTP server" or "outgoing mail serve
 Yes. Leave the username and password empty.
 
 = Is the email log stored on my website? =
-Yes. The logs are saved in your WordPress database and are only visible to administrators.
+Yes. The logs are saved in your WordPress database and are only visible to administrators. Logs older than 60 days are deleted automatically; you can change that under *Swift SMTP → Email Logging*.
 
 = Why is the password not included in the welcome email? =
 Since WordPress 4.3, the password is no longer sent by email. Instead, the user gets a link to set a password. Use the `[reset_pass_url]` tag for that link.
@@ -98,6 +98,9 @@ They are kept, unless you turn on *Remove on Uninstall* under *Swift SMTP → Ot
 = 7.0 | November 12, 2026 =
 * New: Redesigned settings page.
 * New: Email logs open in a clean, read-only view that shows the message.
+* New: Old email logs are deleted automatically after 60 days (change it under Email Logging, 0 keeps them forever).
+* Tweak: The test email buttons save your settings first, so you always test what's on the screen.
+* Tweak: Saved SMTP passwords and Mailjet secret keys no longer appear in the page source.
 * Tweak: The Mailjet API now uses the "From" settings and the content type the same way SMTP does.
 * Tweak: SMTP servers without a login now work.
 * Tweak: The test email box follows the selected mailer.

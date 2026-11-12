@@ -5,6 +5,8 @@
  * @package Welcome_Email_Editor
  */
 
+use Weed\Settings\Settings_Module;
+
 defined( 'ABSPATH' ) || die( "Can't access directly" );
 
 $weed_mailer_type = 'mailjet_api' === $weed_values['mailer_type'] ? 'mailjet_api' : 'smtp';
@@ -87,7 +89,7 @@ $weed_encryptions = array(
 				<label for="weed_settings--smtp_password"><?php esc_html_e( 'SMTP Password', 'welcome-email-editor' ); ?></label>
 			</th>
 			<td>
-				<input type="password" name="weed_settings[smtp_password]" id="weed_settings--smtp_password" class="regular-text" value="<?php echo esc_attr( $weed_values['smtp_password'] ); ?>" autocomplete="new-password">
+				<input type="password" name="weed_settings[smtp_password]" id="weed_settings--smtp_password" class="regular-text" value="<?php echo $weed_values['smtp_password'] ? esc_attr( Settings_Module::SAVED_SECRET ) : ''; ?>" autocomplete="new-password">
 			</td>
 		</tr>
 
@@ -114,7 +116,7 @@ $weed_encryptions = array(
 				<label for="weed_settings--mailjet_secret_key"><?php esc_html_e( 'Mailjet Secret Key', 'welcome-email-editor' ); ?></label>
 			</th>
 			<td>
-				<input type="password" name="weed_settings[mailjet_secret_key]" id="weed_settings--mailjet_secret_key" class="regular-text" value="<?php echo esc_attr( $weed_values['mailjet_secret_key'] ); ?>" autocomplete="new-password">
+				<input type="password" name="weed_settings[mailjet_secret_key]" id="weed_settings--mailjet_secret_key" class="regular-text" value="<?php echo $weed_values['mailjet_secret_key'] ? esc_attr( Settings_Module::SAVED_SECRET ) : ''; ?>" autocomplete="new-password">
 			</td>
 		</tr>
 	</table>

@@ -24,6 +24,13 @@ class Logs_Module {
 	const LOG_GLOBAL_VAR = 'weed_current_email_log';
 
 	/**
+	 * The daily cron event that deletes old logs.
+	 *
+	 * @var string
+	 */
+	const CLEANUP_HOOK = 'weed_delete_old_email_logs';
+
+	/**
 	 * Same as LOG_GLOBAL_VAR, kept for code that reads the property.
 	 *
 	 * @var string
@@ -53,6 +60,9 @@ class Logs_Module {
 
 		$values = Vars::get( 'values' );
 
+		add_action( self::CLEANUP_HOOK, array( $this, 'delete_old_logs' ) );
+		add_action( 'init', array( $this, 'schedule_cleanup' ) );
+
 		if ( empty( $values['enable_email_logging'] ) ) {
 			return;
 		}
@@ -69,6 +79,65 @@ class Logs_Module {
 		require_once __DIR__ . '/class-logs-output.php';
 
 		( new Logs_Output() )->setup();
+
+	}
+
+	/**
+	 * Run the daily cleanup of old logs while logging is on and logs expire.
+	 */
+	public function schedule_cleanup() {
+
+		$values    = Vars::get( 'values' );
+		$needed    = ! empty( $values['enable_email_logging'] ) && ! empty( $values['email_logs_retention_days'] );
+		$scheduled = wp_next_scheduled( self::CLEANUP_HOOK );
+
+		if ( $needed && ! $scheduled ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CLEANUP_HOOK );
+		} elseif ( ! $needed && $scheduled ) {
+			wp_clear_scheduled_hook( self::CLEANUP_HOOK );
+		}
+
+	}
+
+	/**
+	 * Delete logs older than the "Keep Logs For" setting.
+	 */
+	public function delete_old_logs() {
+
+		$values = Vars::get( 'values' );
+		$days   = isset( $values['email_logs_retention_days'] ) ? absint( $values['email_logs_retention_days'] ) : 0;
+
+		if ( ! $days ) {
+			return;
+		}
+
+		// In batches, so a site with many old logs doesn't time out. The next run continues.
+		for ( $batch = 0; $batch < 10; $batch++ ) {
+			$log_ids = get_posts(
+				array(
+					'post_type'        => 'weed_email_logs',
+					'post_status'      => 'any',
+					'fields'           => 'ids',
+					'numberposts'      => 100,
+					'orderby'          => 'date',
+					'order'            => 'ASC',
+					'suppress_filters' => true,
+					'date_query'       => array(
+						array(
+							'before' => $days . ' days ago',
+						),
+					),
+				)
+			);
+
+			foreach ( $log_ids as $log_id ) {
+				wp_delete_post( $log_id, true );
+			}
+
+			if ( count( $log_ids ) < 100 ) {
+				break;
+			}
+		}
 
 	}
 

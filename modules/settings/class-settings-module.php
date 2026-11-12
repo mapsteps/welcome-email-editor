@@ -22,6 +22,13 @@ class Settings_Module {
 	const SCREEN_ID = 'toplevel_page_weed_settings';
 
 	/**
+	 * Shown (as dots) in the password fields instead of a saved password, which never goes into the page.
+	 *
+	 * @var string
+	 */
+	const SAVED_SECRET = '__weed_saved__';
+
+	/**
 	 * Set up the module.
 	 */
 	public function setup() {
@@ -131,6 +138,7 @@ class Settings_Module {
 				'i18n'   => array(
 					'resetSettings' => __( 'Reset all Swift SMTP settings? This can\'t be undone.', 'welcome-email-editor' ),
 					'error'         => __( 'Something went wrong. Please try again.', 'welcome-email-editor' ),
+					'saveError'     => __( 'Your settings could not be saved, so the test email wasn\'t sent. Please reload the page and try again.', 'welcome-email-editor' ),
 				),
 			)
 		);
@@ -214,6 +222,15 @@ class Settings_Module {
 			}
 		}
 
+		// Password fields left unchanged keep the saved password.
+		$saved = get_option( 'weed_settings', array() );
+
+		foreach ( array( 'smtp_password', 'mailjet_secret_key' ) as $field ) {
+			if ( isset( $sanitized[ $field ] ) && self::SAVED_SECRET === $sanitized[ $field ] ) {
+				$sanitized[ $field ] = is_array( $saved ) && isset( $saved[ $field ] ) ? $saved[ $field ] : '';
+			}
+		}
+
 		// Email bodies.
 		foreach ( array( 'user_welcome_email_body', 'admin_new_user_notif_email_body', 'reset_password_email_body' ) as $field ) {
 			if ( isset( $input[ $field ] ) ) {
@@ -238,6 +255,10 @@ class Settings_Module {
 
 		if ( isset( $input['smtp_encryption'] ) ) {
 			$sanitized['smtp_encryption'] = in_array( $input['smtp_encryption'], array( 'ssl', 'tls' ), true ) ? $input['smtp_encryption'] : '';
+		}
+
+		if ( isset( $input['email_logs_retention_days'] ) ) {
+			$sanitized['email_logs_retention_days'] = min( absint( $input['email_logs_retention_days'] ), 3650 );
 		}
 
 		if ( isset( $input['smtp_port'] ) ) {

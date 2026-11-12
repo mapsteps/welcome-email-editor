@@ -28,6 +28,15 @@ class Setup {
 	}
 
 	/**
+	 * On deactivation: stop the daily cleanup of old email logs.
+	 */
+	public static function deactivate() {
+
+		wp_clear_scheduled_hook( 'weed_delete_old_email_logs' );
+
+	}
+
+	/**
 	 * Set up the plugin.
 	 */
 	public function setup() {
@@ -76,6 +85,9 @@ class Setup {
 			// Mailjet API settings.
 			'mailjet_api_key'                              => '',
 			'mailjet_secret_key'                           => '',
+
+			// Email logs.
+			'email_logs_retention_days'                    => 60,
 
 			// Welcome email settings - for user.
 			'user_welcome_email_subject'                   => '',

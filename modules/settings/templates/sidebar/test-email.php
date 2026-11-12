@@ -14,7 +14,7 @@ $weed_recipient   = ! empty( $weed_values['test_smtp_recipient_email'] ) ? $weed
 <div class="heatbox weed-test-email-box">
 	<h2><?php esc_html_e( 'Send a Test Email', 'welcome-email-editor' ); ?></h2>
 	<div class="heatbox-content">
-		<p class="description"><?php esc_html_e( 'Save your settings first, then send a test email to check that everything works. Nothing arrived? Check the spam folder and your settings.', 'welcome-email-editor' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Check that everything works: this saves your settings and sends a test email. Nothing arrived? Check the spam folder and your settings.', 'welcome-email-editor' ); ?></p>
 		<p>
 			<label for="weed_settings--test_smtp_recipient_email" class="screen-reader-text"><?php esc_html_e( 'Send the test email to', 'welcome-email-editor' ); ?></label>
 			<input type="email" name="weed_settings[test_smtp_recipient_email]" id="weed_settings--test_smtp_recipient_email" class="large-text" value="<?php echo esc_attr( $weed_recipient ); ?>" placeholder="<?php echo esc_attr( $weed_admin_email ); ?>">
