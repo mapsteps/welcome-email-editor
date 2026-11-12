@@ -213,7 +213,8 @@
 	 */
 	function saveSettings() {
 		return window
-			.fetch(form.action, {
+			// Not form.action: the form has an input named "action", which shadows the property.
+			.fetch(form.getAttribute("action"), {
 				method: "POST",
 				body: new FormData(form),
 				credentials: "same-origin",
