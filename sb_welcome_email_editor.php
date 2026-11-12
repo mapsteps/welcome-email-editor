@@ -3,7 +3,7 @@
  * Plugin Name: Swift SMTP (formerly Welcome Email Editor)
  * Plugin URI: https://mapsteps.com
  * Description: Swift SMTP is a free & simple SMTP plugin for WordPress. Send emails through your own SMTP server or Mailjet, log them and customize the WordPress welcome & reset password emails.
- * Version: 6.3
+ * Version: 7.0
  * Requires at least: 4.7
  * Requires PHP: 5.6
  * Author: David Vongries
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || die( "Can't access directly" );
 // Plugin constants.
 define( 'WEED_PLUGIN_DIR', rtrim( plugin_dir_path( __FILE__ ), '/' ) );
 define( 'WEED_PLUGIN_URL', rtrim( plugin_dir_url( __FILE__ ), '/' ) );
-define( 'WEED_PLUGIN_VERSION', '6.3' );
+define( 'WEED_PLUGIN_VERSION', '7.0' );
 define( 'WEED_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
 require_once __DIR__ . '/inc/class-vars.php';

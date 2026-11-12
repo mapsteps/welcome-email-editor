@@ -4,7 +4,7 @@ Tags: smtp, wp mail smtp, email log, welcome email, mailjet
 Requires at least: 4.7
 Tested up to: 7.1
 Requires PHP: 5.6
-Stable tag: 6.3
+Stable tag: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,7 +95,7 @@ They are kept, unless you turn on *Remove on Uninstall* under *Swift SMTP → Ot
 
 == Changelog ==
 
-= 7.0 | November 10, 2026 =
+= 7.0 | November 12, 2026 =
 * New: Redesigned settings page.
 * New: Email logs open in a clean, read-only view that shows the message.
 * Tweak: The Mailjet API now uses the "From" settings and the content type the same way SMTP does.
