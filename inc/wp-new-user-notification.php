@@ -41,52 +41,31 @@ if ( ! function_exists( 'wp_new_user_notification' ) ) {
 			return;
 		}
 
-		$values         = Vars::get( 'values' );
-		$content_helper = new Content_Helper();
-		$headers        = ( new Email_Helper() )->get_extra_headers();
+		$values       = Vars::get( 'values' );
+		$email_helper = new Email_Helper();
+		$headers      = $email_helper->get_extra_headers();
 
 		// The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
 		// We want to reverse this for the plain text arena of emails.
-		$blogname = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
-
-		$current_date = date_i18n( get_option( 'date_format' ) );
-		$current_time = date_i18n( get_option( 'time_format' ) );
-		$admin_email  = get_option( 'admin_email' );
-
-		// Tags available in all subjects and bodies.
-		$common_tags = array(
-			'[blog_name]'  => $blogname,
-			'[site_url]'   => network_site_url(),
-			'[first_name]' => $user->first_name,
-			'[last_name]'  => $user->last_name,
-			'[user_email]' => $user->user_email,
-			'[user_login]' => $user->user_login,
-			'[user_id]'    => $user->ID,
-			'[date]'       => $current_date,
-			'[time]'       => $current_time,
-		);
+		$blogname    = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+		$admin_email = get_option( 'admin_email' );
 
 		if ( 'user' !== $notify ) {
 			$switched_locale = switch_to_locale( get_locale() );
+
+			$admin_tags = array(
+				'[reset_pass_url]'     => wp_login_url(),
+				'[plaintext_password]' => '*****',
+				'[user_password]'      => '*****',
+			);
 
 			// translators: New user registration notification email subject. %s: Site title.
 			$default_admin_subject = __( '[%s] New User Registration', 'welcome-email-editor' );
 
 			$admin_subject = $values['admin_new_user_notif_email_subject'];
 			$admin_subject = $admin_subject ? $admin_subject : $default_admin_subject;
-			$admin_subject = $content_helper->replace_content( $common_tags, $admin_subject );
+			$admin_subject = $email_helper->replace_tags( $admin_subject, $user, $admin_tags, true );
 			$admin_subject = apply_filters( 'weed_user_welcome_email_subject', $admin_subject );
-
-			$admin_body_tags = array_merge(
-				$common_tags,
-				array(
-					'[admin_email]'        => $admin_email,
-					'[login_url]'          => wp_login_url(),
-					'[reset_pass_url]'     => wp_login_url(),
-					'[plaintext_password]' => '*****',
-					'[user_password]'      => '*****',
-				)
-			);
 
 			/* translators: %s: Site title. */
 			$default_admin_body = sprintf( __( 'New user registration on your site %s:', 'welcome-email-editor' ), $blogname ) . "\r\n\r\n";
@@ -97,22 +76,7 @@ if ( ! function_exists( 'wp_new_user_notification' ) ) {
 
 			$admin_body = $values['admin_new_user_notif_email_body'];
 			$admin_body = $admin_body ? $admin_body : $default_admin_body;
-			$admin_body = $content_helper->replace_content( $admin_body_tags, $admin_body );
-
-			// Debugging tags: only build the output when the tag is used.
-			if ( false !== stripos( $admin_body, '[custom_fields]' ) ) {
-				$admin_body = str_ireplace( '[custom_fields]', $content_helper->format_data_for_email( $content_helper->get_user_custom_fields( $user_id ) ), $admin_body );
-			}
-
-			if ( false !== stripos( $admin_body, '[bp_custom_fields]' ) ) {
-				$admin_body = str_ireplace( '[bp_custom_fields]', defined( 'BP_PLUGIN_URL' ) ? $content_helper->format_data_for_email( $content_helper->get_bp_user_custom_fields( $user_id ) ) : '', $admin_body );
-			}
-
-			if ( false !== stripos( $admin_body, '[post_data]' ) ) {
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only debugging output.
-				$admin_body = str_ireplace( '[post_data]', $content_helper->format_data_for_email( wp_unslash( $_REQUEST ) ), $admin_body );
-			}
-
+			$admin_body = $email_helper->replace_tags( $admin_body, $user, $admin_tags, true );
 			$admin_body = apply_filters( 'weed_user_welcome_email_body', $admin_body );
 
 			$wp_new_user_notification_email_admin = array(

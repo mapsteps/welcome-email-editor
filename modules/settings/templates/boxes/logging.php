@@ -21,11 +21,6 @@ defined( 'ABSPATH' ) || die( "Can't access directly" );
 					<input type="checkbox" name="weed_settings[enable_email_logging]" id="weed_settings--enable_email_logging" value="1" <?php checked( ! empty( $weed_values['enable_email_logging'] ) ); ?>>
 					<span class="switch-track"><span class="switch-thumb"></span></span>
 				</label>
-				<?php if ( ! empty( $weed_values['enable_email_logging'] ) ) : ?>
-					<p>
-						<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=weed_email_logs' ) ); ?>" class="button"><?php esc_html_e( 'View Email Logs', 'welcome-email-editor' ); ?></a>
-					</p>
-				<?php endif; ?>
 			</td>
 		</tr>
 		<tr>

@@ -106,4 +106,64 @@ class Email_Helper {
 
 		return $from_email;
 	}
+
+	/**
+	 * Replace the template tags in an email subject or body.
+	 *
+	 * All tags of the "Template Tags" list work in every email.
+	 *
+	 * @param string   $content    The subject or body.
+	 * @param \WP_User $user       The user the email is about.
+	 * @param array    $extra_tags Tags of this email, e.g. its [reset_pass_url].
+	 * @param bool     $admin_tags Whether the admin-only tags ([bp_custom_fields], [post_data]) are replaced.
+	 *
+	 * @return string
+	 */
+	public function replace_tags( $content, $user, $extra_tags = array(), $admin_tags = false ) {
+
+		$content_helper = new Content_Helper();
+
+		$tags = array_merge(
+			array(
+				// The blogname option is escaped with esc_html() on the way into the database.
+				'[blog_name]'   => wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
+				'[site_url]'    => network_site_url(),
+				'[login_url]'   => wp_login_url(),
+				'[admin_email]' => get_option( 'admin_email' ),
+				'[first_name]'  => $user->first_name,
+				'[last_name]'   => $user->last_name,
+				'[user_email]'  => $user->user_email,
+				'[user_login]'  => $user->user_login,
+				'[user_id]'     => $user->ID,
+				'[date]'        => date_i18n( get_option( 'date_format' ) ),
+				'[time]'        => date_i18n( get_option( 'time_format' ) ),
+				'[user_ip]'     => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
+			),
+			$extra_tags
+		);
+
+		$content = $content_helper->replace_content( $tags, $content );
+		$content = $content_helper->replace_conditional_placeholders( $content );
+
+		// Data tags: only build the output when the tag is used.
+		if ( false !== stripos( $content, '[custom_fields]' ) ) {
+			$content = str_ireplace( '[custom_fields]', $content_helper->format_data_for_email( $content_helper->get_user_custom_fields( $user->ID ) ), $content );
+		}
+
+		if ( ! $admin_tags ) {
+			return $content;
+		}
+
+		if ( false !== stripos( $content, '[bp_custom_fields]' ) ) {
+			$content = str_ireplace( '[bp_custom_fields]', defined( 'BP_PLUGIN_URL' ) ? $content_helper->format_data_for_email( $content_helper->get_bp_user_custom_fields( $user->ID ) ) : '', $content );
+		}
+
+		if ( false !== stripos( $content, '[post_data]' ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only debugging output.
+			$content = str_ireplace( '[post_data]', $content_helper->format_data_for_email( wp_unslash( $_REQUEST ) ), $content );
+		}
+
+		return $content;
+
+	}
 }
