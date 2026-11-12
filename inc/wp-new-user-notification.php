@@ -6,7 +6,6 @@
  */
 
 use Weed\Vars;
-use Weed\Helpers\Content_Helper;
 use Weed\Helpers\Email_Helper;
 
 defined( 'ABSPATH' ) || die( "Can't access directly" );
@@ -145,12 +144,19 @@ if ( ! function_exists( 'wp_new_user_notification' ) ) {
 			wp_login_url()
 		);
 
+		$user_tags = array(
+			'[reset_pass_url]'     => $reset_pass_url,
+			'[reset_pass_link]'    => '<a href="' . esc_url( $reset_pass_url ) . '" target="_blank">' . esc_html__( 'Click to set', 'welcome-email-editor' ) . '</a>',
+			'[plaintext_password]' => '*****',
+			'[user_password]'      => '*****',
+		);
+
 		/* translators: %s: Site title */
 		$default_user_subject = __( '[%s] Login Details', 'welcome-email-editor' );
 
 		$user_subject = $values['user_welcome_email_subject'];
 		$user_subject = $user_subject ? $user_subject : $default_user_subject;
-		$user_subject = $content_helper->replace_content( $common_tags, $user_subject );
+		$user_subject = $email_helper->replace_tags( $user_subject, $user, $user_tags );
 		$user_subject = apply_filters( 'weed_user_welcome_email_subject', $user_subject );
 
 		/* translators: %s: User login. */
@@ -159,21 +165,9 @@ if ( ! function_exists( 'wp_new_user_notification' ) ) {
 		$default_user_body .= $reset_pass_url . "\r\n\r\n";
 		$default_user_body .= wp_login_url() . "\r\n";
 
-		$user_body_tags = array_merge(
-			$common_tags,
-			array(
-				'[admin_email]'        => $admin_email,
-				'[login_url]'          => wp_login_url(),
-				'[reset_pass_url]'     => $reset_pass_url,
-				'[reset_pass_link]'    => '<a href="' . esc_url( $reset_pass_url ) . '" target="_blank">' . esc_html__( 'Click to set', 'welcome-email-editor' ) . '</a>',
-				'[plaintext_password]' => '*****',
-				'[user_password]'      => '*****',
-			)
-		);
-
 		$user_body = $values['user_welcome_email_body'];
 		$user_body = $user_body ? $user_body : $default_user_body;
-		$user_body = $content_helper->replace_content( $user_body_tags, $user_body );
+		$user_body = $email_helper->replace_tags( $user_body, $user, $user_tags );
 
 		$wp_new_user_notification_email = array(
 			'to'      => $user->user_email,

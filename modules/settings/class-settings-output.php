@@ -7,7 +7,6 @@
 
 namespace Weed\Settings;
 
-use Weed\Helpers\Content_Helper;
 use Weed\Helpers\Email_Helper;
 use Weed\Vars;
 
@@ -60,23 +59,7 @@ class Settings_Output {
 			return $title;
 		}
 
-		// The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
-		// We want to reverse this for the plain text arena of emails.
-		$blogname = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
-
-		$content_helper = new Content_Helper();
-
-		$content = $content_helper->replace_content(
-			array(
-				'[blog_name]'  => $blogname,
-				'[user_login]' => $user_login,
-				'[first_name]' => $user_data->first_name,
-				'[last_name]'  => $user_data->last_name,
-			),
-			$saved_title
-		);
-
-		return $content_helper->replace_conditional_placeholders( $content );
+		return ( new Email_Helper() )->replace_tags( $saved_title, $user_data );
 
 	}
 
@@ -122,12 +105,6 @@ class Settings_Output {
 			return $message;
 		}
 
-		$site_url = get_site_url();
-
-		// The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
-		// We want to reverse this for the plain text arena of emails.
-		$blogname = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
-
 		// Use add_query_arg() to build the reset URL.
 		$reset_url = add_query_arg(
 			array(
@@ -138,23 +115,15 @@ class Settings_Output {
 			wp_login_url()
 		);
 
-		$content_helper = new Content_Helper();
-
-		$content = $content_helper->replace_content(
+		return ( new Email_Helper() )->replace_tags(
+			$saved_message,
+			$user_data,
 			array(
-				'[blog_name]'      => $blogname,
-				'[site_url]'       => $site_url,
+				'[site_url]'       => get_site_url(),
 				'[reset_url]'      => $reset_url, // Deprecated, this is here for compatibility purpose.
 				'[reset_pass_url]' => $reset_url,
-				'[user_login]'     => $user_login,
-				'[first_name]'     => $user_data->first_name,
-				'[last_name]'      => $user_data->last_name,
-				'[user_ip]'        => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
-			),
-			$saved_message
+			)
 		);
-
-		return $content_helper->replace_conditional_placeholders( $content );
 
 	}
 
