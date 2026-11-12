@@ -258,7 +258,8 @@ class Settings_Module {
 		}
 
 		if ( isset( $input['email_logs_retention_days'] ) ) {
-			$sanitized['email_logs_retention_days'] = min( absint( $input['email_logs_retention_days'] ), 3650 );
+			// A negative number means "forever" (absint() would turn -5 into 5 days).
+			$sanitized['email_logs_retention_days'] = min( max( 0, intval( $input['email_logs_retention_days'] ) ), 3650 );
 		}
 
 		if ( isset( $input['smtp_port'] ) ) {
