@@ -282,28 +282,11 @@
 	/* Reset
 	   ========================================================================== */
 
-	// Ask on the button itself (browser pop-ups can be blocked): the first click asks, a second click resets.
 	if (resetButton) {
-		var resetLabel = resetButton.textContent;
-		var resetTimer;
-
 		resetButton.addEventListener("click", function (e) {
-			if (resetButton.classList.contains("is-confirming")) return;
-
-			e.preventDefault();
-			resetButton.classList.add("is-confirming");
-			resetButton.textContent = data.i18n.resetConfirm;
-
-			resetTimer = setTimeout(function () {
-				resetButton.classList.remove("is-confirming");
-				resetButton.textContent = resetLabel;
-			}, 4000);
-		});
-
-		resetButton.addEventListener("blur", function () {
-			clearTimeout(resetTimer);
-			resetButton.classList.remove("is-confirming");
-			resetButton.textContent = resetLabel;
+			if (!window.confirm(data.i18n.resetSettings)) {
+				e.preventDefault();
+			}
 		});
 	}
 })(jQuery);

@@ -136,7 +136,7 @@ class Settings_Module {
 					'testMailjetApiEmail' => wp_create_nonce( WEED_PLUGIN_DIR . '_Test_Mailjet_API_Email' ),
 				),
 				'i18n'   => array(
-					'resetConfirm'  => __( 'Click again to reset all settings', 'welcome-email-editor' ),
+					'resetSettings' => __( 'Reset all Swift SMTP settings? This can\'t be undone.', 'welcome-email-editor' ),
 					'error'         => __( 'Something went wrong. Please try again.', 'welcome-email-editor' ),
 					'saveError'     => __( 'Your settings could not be saved, so the test email wasn\'t sent. Please reload the page and try again.', 'welcome-email-editor' ),
 				),
